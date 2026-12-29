@@ -23,15 +23,16 @@ async function portrait(){
 const face=await portrait();
 const font=await readFile(local('../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2'));
 const fonts=new Map();
+const logos=await json('logos.json');
 const themes={
-  dark:{bg:'#081521',line:'#17364B',text:'#EDF8FF',sub:'#9BBACD',
-    q:['#10283A','#0E4467','#1B648A','#239BD5','#69CEFF'],
-    portrait:['#10283A','#0E4467','#115980','#197DA9','#29A1D5','#57C2F1','#94DFFF','#E0F6FF'],
-    langs:['#47BAF3','#99E3FF','#1B79AC','#C6D5F7','#41619A']},
-  light:{bg:'#F4FAFE',line:'#C7DFED',text:'#0A2539',sub:'#46677D',
-    q:['#E0EEF6','#AAD8EF','#5CB4DF','#126A96','#0E4467'],
-    portrait:['#E0EEF6','#082C47','#0E4467','#115980','#1D7EAB','#45A8D6','#7FC9EA','#B4E4FA'],
-    langs:['#147EAE','#68C5E6','#0E4467','#ADC0F3','#515C95']}
+ dark:{bg:'#0b121b',line:'#162432',text:'#f3f7fc',sub:'#9aafc2',tile:'#111e2b',
+  q:['#102233','#10395a','#105985','#167fbb','#40b5fa'],
+  portrait:['#0e1c29','#10324c','#0e4970','#11689c','#228ac7','#43b0ea','#82d1fb','#cef0ff'],
+  langs:['#3aabf4','#85d5c1','#efca6c','#9f95ed','#59718a']},
+ light:{bg:'#f4f9fe',line:'#deebf4',text:'#111e2e',sub:'#526a80',tile:'#e9f2fa',
+  q:['#e0edf8','#bbdef3','#7cbce5','#2585ba','#075589'],
+  portrait:['#e7f2fa','#082b48','#0c4169','#115983','#1d7fb7','#51a4d4','#85c8ee','#bbdff4'],
+  langs:['#1578b8','#27967d','#cd9413','#7767c9','#8aa4b7']}
 };
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const times=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
@@ -74,23 +75,27 @@ function mosaic(key,x,y,step,bg=false){
   return rows.map((row,j)=>[...row].map((v,i)=>v==='1'?group(sq(x+step*i,y+step*j,step-1.5,(i+j)%4===0?q[3]:accent,1.3),(i+j)*.05):bg?sq(x+step*i,y+step*j,step-1.5,q[0],1.3):'').join('')).join('');
 }
 function heading(key,title,width=1280,info=''){
-  return mosaic(key,34,34,6)+group(txt(82,59,title,30),.08,'fade')+
-    (info?group(txt(width-34,57,info,20,t.sub,'end'),.2,'fade'):'');
+  const labels={log:'about',stack:'stack',stats:'stats',langs:'languages',year:'contributions',project:'projects'};
+  const label=labels[key]||title;
+  const caption=key==='log'?'git log --graph':key==='stack'?'ls ~/tools':key==='project'?'selected repositories':'';
+  return group(sq(36,37,14,accent,2)+txt(63,54,label,28),.06,'fade')+
+    (caption?group(txt(63+label.length*17+20,53,caption,21,t.sub),.18,'fade'):'')+
+    (info?group(txt(width-36,53,info,19,t.sub,'end'),.22,'fade'):'');
 }
 function style(embedded){
   return `@font-face{font-family:JB;src:url(data:font/woff2;base64,${embedded}) format("woff2")}
 text{font-family:JB,monospace;font-variant-ligatures:none}
-@keyframes pop{0%,100%{opacity:0;transform:scale(.4)}3%{opacity:1;transform:scale(1.06)}5%,80%{opacity:1;transform:scale(1)}87%{opacity:0;transform:scale(.4)}}
-@keyframes fade{0%,86%,100%{opacity:0}4%,80%{opacity:1}}
+@keyframes pop{0%,100%{opacity:0;transform:scale(.4)}3%{opacity:1;transform:scale(1.06)}5%,83%{opacity:1;transform:scale(1)}87%{opacity:0;transform:scale(.4)}}
+@keyframes fade{0%,86%,100%{opacity:0}4%,83%{opacity:1}}
 @keyframes drop{0%{opacity:0;transform:translateY(-50px)}3%,80%{opacity:1;transform:translateY(0)}86%,100%{opacity:0;transform:translateY(6px)}}
-@keyframes flip{0%,88%,100%{opacity:0;transform:scaleX(0)}5%,80%{opacity:1;transform:scaleX(1)}}
-@keyframes draw{0%,87%,100%{transform:scaleY(0)}4%,80%{transform:scaleY(1)}}
+@keyframes flip{0%,88%,100%{opacity:0;transform:scaleX(0)}5%,83%{opacity:1;transform:scaleX(1)}}
+@keyframes draw{0%,87%,100%{transform:scaleY(0)}4%,83%{transform:scaleY(1)}}
 @keyframes noise{0%,6%,100%{opacity:.85}12%,89%{opacity:0}}
 @keyframes glint{0%,16%,26%,100%{opacity:0}21%{opacity:.85}}
 @keyframes light{0%,80%,100%{opacity:0}1%,77%{opacity:1}}
 .noise,.glint{opacity:0}
 @media (prefers-reduced-motion:no-preference){
-.pop,.fade,.flip,.draw,.drop,.noise,.glint,.light{transform-box:fill-box;transform-origin:center;animation:pop 12s ease-in-out infinite backwards}
+.pop,.fade,.flip,.draw,.drop,.noise,.glint,.light{transform-box:fill-box;transform-origin:center;animation:pop 13s ease-in-out infinite backwards}
 .fade{animation-name:fade}.flip{animation-name:flip}.draw{animation-name:draw;transform-origin:top}.drop{animation-name:drop}.noise{animation-name:noise}.glint{animation-name:glint}.light{animation-name:light}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -102,7 +107,7 @@ async function card(id,width,height,alt,draw,href=''){
   const body=draw();
   const glyphs=[...new Set(chars)].sort().join('');
   if(!fonts.has(glyphs)) fonts.set(glyphs,(await subsetFont(font,glyphs,{targetFormat:'woff2'})).toString('base64'));
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img"><title>${esc(alt)}</title><style>${style(fonts.get(glyphs))}</style><rect x="1" y="1" width="${width-2}" height="${height-2}" rx="25" fill="${t.bg}" stroke="${t.line}" stroke-width="2"/>${body}</svg>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img"><title>${esc(alt)}</title><style>${style(fonts.get(glyphs))}</style><rect x="1" y="1" width="${width-2}" height="${height-2}" rx="17" fill="${t.bg}" stroke="${t.line}" stroke-width="2"/>${body}</svg>`;
   await writeFile(local(`cards/${id}-${theme}.svg`),svg);
   if(theme==='dark')manifest.push({id,alt,href});
 }
@@ -120,58 +125,59 @@ const alphabet={
 };
 function header(){
   let out='',pixels='',sparkle='',noise='';
-  // Group pixels in diagonals to avoid running 1,600 animation timelines.
   for(let n=0;n<=78;n++){
     let band='';
     for(let i=0;i<40;i++){
       const j=n-i;
       if(j<0||j>=40)continue;
-      band+=sq(32+i*9,31+j*9,7.85,t.portrait[+face[j][i]],1.55);
+      band+=sq(32+i*9,31+j*9,8.08,t.portrait[+face[j][i]],1.3);
     }
-    out+=group(band,n*.017,'fade');
+    out+=group(band,n*.014,'fade');
   }
   const name=cfg.name.toUpperCase();
   if(!/^[A-Z]{1,8}$/.test(name))throw Error('Use 1 to 8 letters for name');
-  const cols=name.length*6-1,step=Math.min(22,811/cols),start=435;
+  const cols=name.length*6-1,step=Math.min(21,814/(cols+2)),start=433;
   let seed=811;
-  for(let i=0;i<cols;i++){
+  for(let i=-1;i<=cols;i++){
     let lit='',random='';
-    for(let j=0;j<7;j++){
-      const x=start+i*step,y=174+(j-3.5)*step;
-      out+=sq(x,y,step-3,q[0],3.5);
-      const tone=(seed=seed*16807%2147483647)%10;
-      if(tone>4)random+=sq(x,y,step-3,q[tone>8?3:tone>6?2:1],3.5);
-      if(i%6<5 && alphabet[name[Math.floor(i/6)]][j]&(16>>(i%6))){
-        lit+=sq(x,y,step-3,j<4?q[4]:q[3],3.5);
+    for(let j=-1;j<8;j++){
+      const x=start+(i+1)*step,y=155+(j-3.5)*step;
+      const tone=(seed=seed*16807%2147483647)%12;
+      out+=sq(x,y,step-2.65,tone<4?t.tile:q[0],2.7);
+      if(tone>6)random+=sq(x,y,step-2.65,q[tone>10?3:tone>8?2:1],2.7);
+      if(i>=0&&i<cols&&j>=0&&j<7&&i%6<5 && alphabet[name[Math.floor(i/6)]][j]&(16>>(i%6))){
+        lit+=sq(x,y,step-2.2,q[4],2.5);
       }
     }
-    const offset=1.25*i/cols;
+    const offset=1.02*(i+1)/cols;
     noise+=group(random,offset,'noise');
-    pixels+=group(lit,.8+offset);
-    sparkle+=group(lit.replaceAll(q[4],t.text).replaceAll(q[3],t.text),offset,'glint');
+    pixels+=group(lit,.4+offset);
+    sparkle+=group(lit.replaceAll(q[4],t.text),offset,'glint');
   }
-  return out+`<g opacity="1"><g class="noiseBase">${noise}</g>${pixels}${sparkle}</g>`+
-    group(icon('Github',435,40,30,t.sub)+txt(480,64,'@'+cfg.username,24,t.sub)+times(4,i=>sq(1159+23*i,47,16,q[i+1])),.1,'fade')+
-    group(txt(435,313,cfg.role,36,t.text,'start',805),1.15,'fade')+
-    group(icon('user',435,347,25,accent)+txt(475,368,cfg.fullName,24,t.sub)+(cfg.location?icon('pin',808,347,25,accent)+txt(848,368,cfg.location,24,t.sub,'start',397):''),1.4,'fade');
+  return out+noise+pixels+sparkle+
+    group(txt(434,303,cfg.role,28,t.text,'start',816),.7,'fade')+
+    (cfg.location?group(sq(436,338,13,accent,2)+txt(463,352,cfg.location,23,t.sub,'start',766),.9,'fade'):'');
 }
 function about(){
-  let out=heading('log','git log --graph',1280,'about me')+line(34,85,1212,1,t.line);
+  let out=heading('log','about');
   cfg.about.forEach(([msg,date],i)=>{
-    const y=131+i*56,delay=.22+.36*i;
+    const y=108+i*54,delay=.22+.36*i;
     const hash=createHash('sha256').update(msg).digest('hex').slice(0,7);
     if(i)out+=group(rect(48,y-64,4,56,q[2],1),delay-.34,'draw');
-    out+=group(sq(41,y-17,18,i?q[2]:accent,4)+txt(84,y,hash,24,accent)+
-      (!i?txt(222,y,'(HEAD -> main)',23,accent):'')+
-      txt(i?222:440,y,msg,24,t.text,'start',i?850:634)+txt(1242,y,date,22,t.sub,'end'),delay,'fade');
+    out+=group(sq(41,y-17,18,i?q[2]:accent,4)+txt(83,y,hash,21,t.sub)+
+      (!i?txt(202,y,'(HEAD -> main)',21,accent):'')+
+      txt(i?202:403,y,msg,23,t.text,'start',i?878:677)+txt(1242,y,date,20,t.sub,'end'),delay,'fade');
   });
   return out;
 }
 function stack(){
-  return heading('stack','Toolbox')+cfg.stack.map(([name,key],i)=>{
-    const x=34+153*(i%8),y=93+151*Math.floor(i/8);
-    return group(rect(x,y,140,138,q[0],15,t.line)+icon(key,x+44,y+23,52,i%3===0?accent:t.text)+
-      txt(x+70,y+112,name,20,t.text,'middle',128),i*.088,'flip');
+  return heading('stack','stack')+cfg.stack.map(([name,key],i)=>{
+    const x=34+153*(i%8),y=83+134*Math.floor(i/8);
+    const logo=key==='Gnubash'&&theme==='dark'?logos.BashDark:logos[key];
+    const mark=logo
+      ? '<image x="'+(x+43)+'" y="'+(y+19)+'" width="54" height="54" href="data:image/png;base64,'+logo+'"/>'
+      : icon(key,x+43,y+19,54,theme==='dark'?'#f1f5fa':'#152436');
+    return group(rect(x,y,140,121,t.tile,10)+mark+txt(x+70,y+103,name,20,t.text,'middle',126),i*.073,'flip');
   }).join('');
 }
 const sampleTag=data.sample?'Sample data':'';
@@ -187,7 +193,7 @@ function stats(){
       out+=times(4,k=>group(sq(x-36+19*k,306-j*19,16,q[1+Math.floor(j*3/Math.max(1,rows-1))]),.18*i+.075*j+.022*k,'drop'));
     out+=group(txt(x,305-rows*19,compact(v),30,t.text,'middle',108)+txt(x,359,labels[i],21,t.sub,'middle'),.22+i*.18+.066*rows,'fade');
   });
-  return out+txt(315,402,'365d activity  /  stars & repos now',18,t.sub,'middle');
+  return out+txt(315,402,'Past year   /   stars & repos today',18,t.sub,'middle');
 }
 const languages=percentages(data.languages);
 function languageChart(){
@@ -212,7 +218,7 @@ function span(run){
 function calendar(){
   const start=new Date(days[0][0]).getUTCDay(), ncols=Math.ceil((days.length+start)/7);
   const step=835/ncols;
-  let out=heading('year','Contributions',1280,sampleTag||date(days[0][0],true)+' - '+date(days.at(-1)[0],true));
+  let out=heading('year','contributions',1280,sampleTag||date(days[0][0],true)+' - '+date(days.at(-1)[0],true));
   let lastMonth=-4;
   const peak=Math.max(1,...days.map(d=>d[1]));
   days.forEach(([iso,n],i)=>{
@@ -247,15 +253,15 @@ function wrap(text,n){
 }
 function project(p){
   const colors=Object.fromEntries(languages.map(({name},i)=>[name,t.langs[i]]));
-  let out=mosaic(p.icon,34,30,8,true)+group(txt(126,73,p.name,29,t.text,'start',427)+icon('arrow',562,43,35,accent),.17,'fade');
+  let out=mosaic(p.icon,34,28,7,false)+group(txt(114,67,p.name,29,t.text,'start',436)+icon('arrow',563,38,31,t.sub),.17,'fade');
   const rows=wrap(p.description,40);
   if(rows.length>3)throw Error('Shorten project description for '+p.name);
-  rows.forEach((s,i)=>out+=group(txt(34,144+i*31,s,23,t.sub,'start',563),.36+i*.13,'fade'));
-  out+=group(`<circle cx="44" cy="247" r="8" fill="${colors[p.language]||accent}"/>`+txt(64,255,p.language,21),.75,'fade');
+  rows.forEach((s,i)=>out+=group(txt(34,125+i*31,s,23,t.sub,'start',563),.36+i*.13,'fade'));
+  out+=group(`<circle cx="44" cy="220" r="8" fill="${colors[p.language]||accent}"/>`+txt(64,228,p.language,21),.75,'fade');
   let right=597;
   [...p.tags].reverse().forEach((tag,i)=>{
     const w=tag.length*11.6+27;right-=w;
-    out+=group(rect(right,228,w,38,q[0],8,t.line)+txt(round(right+w/2),254,tag,19,t.text,'middle'),.88+.13*i);
+    out+=group(rect(right,201,w,38,t.tile,6)+txt(round(right+w/2),227,tag,19,t.text,'middle'),.88+.13*i);
     right-=11;
   });
   return out;
@@ -270,18 +276,18 @@ for(theme of ['dark','light']){
   t=themes[theme]; q=t.q;accent=theme==='dark'?q[4]:q[3];
   const prefix=sampleTag?sampleTag+' - ':'';
   await card('header',1280,420,[cfg.fullName,cfg.role,cfg.location].filter(Boolean).join(' | '),header);
-  await card('about',1280,112+56*cfg.about.length,'About: '+cfg.about.map(a=>a.join(' - ')).join('. '),about);
-  await card('stack',1280,114+151*Math.ceil(cfg.stack.length/8),'Tools: '+cfg.stack.map(a=>a[0]).join(', '),stack);
+  await card('about',1280,89+54*cfg.about.length,'About: '+cfg.about.map(a=>a.join(' - ')).join('. '),about);
+  await card('stack',1280,102+134*Math.ceil(cfg.stack.length/8),'Tools: '+cfg.stack.map(a=>a[0]).join(', '),stack);
   await card('stats',630,432,prefix+metrics.map((k,i)=>labels[i]+': '+data.stats[k]).join(', '),stats);
   await card('languages',630,432,prefix+'Languages: '+languages.map(r=>r.name+' '+r.pct+'%').join(', '),languageChart);
   await card('streak',1280,361,prefix+sum+' contributions. Current streak: '+current.length+(current.length===1?' day':' days')+'. Longest: '+best.length+(best.length===1?' day.':' days.'),calendar);
-  await card('projects',1280,96,'Selected projects',()=>heading('project','Selected projects',1280,'github.com/'+cfg.username));
-  for(const [i,p] of cfg.projects.entries())await card('project-'+(i+1),630,298,p.name+' - '+p.description,()=>project(p),p.url);
+  await card('projects',1280,86,'Selected projects',()=>heading('project','projects'));
+  for(const [i,p] of cfg.projects.entries())await card('project-'+(i+1),630,268,p.name+' - '+p.description,()=>project(p),p.url);
   const w=Math.floor(1230/cfg.links.length);
   for(const [i,[label,key,url]] of cfg.links.entries()){
-    await card('link-'+(i+1),w,101,label,()=>{
-      const x=Math.round(w/2-label.length*7.8-27);
-      return group(icon(key,x,31,39,accent)+txt(x+55,60,label,26),.18*i,'flip');
+    await card('link-'+(i+1),w,78,label,()=>{
+      const x=Math.round(w/2-label.length*7.5-25);
+      return group(icon(key,x,21,36,key==='Youtube'?'#ff373c':t.text)+txt(x+50,48,label,25),.18*i,'flip');
     },url);
   }
   await card('footer',1280,137,'git push origin main - Everything up-to-date',footer);

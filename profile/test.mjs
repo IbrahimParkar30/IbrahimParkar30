@@ -32,7 +32,7 @@ test('all README images have two self-contained, valid SVGs with motion fallback
       new SaxesParser({xmlns:true}).write(svg).close();
       assert.match(svg,/prefers-reduced-motion:reduce/);
       assert.match(svg,/data:font\/woff2;base64,d09GMg/);
-      assert.doesNotMatch(svg.replace(/base64,[^)]*/g,''),/<script|<image|onload=|:hover|NaN|undefined|url\(http/i);
+      assert.doesNotMatch(svg.replace(/<image [^>]*href="data:image\/png;base64,[a-zA-Z0-9+/=]+"\/>/g,'').replace(/base64,[^)]*/g,''),/<script|<image|onload=|:hover|NaN|undefined|url\(http/i);
     }
   }
 });

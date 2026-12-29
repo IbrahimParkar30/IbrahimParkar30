@@ -1,5 +1,5 @@
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/header-dark.svg"><img width="100%" alt="Ibrahim Parkar | Security operations &amp; automation | Kokan" src="./profile/cards/header-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/header-dark.svg"><img width="100%" alt="Ibrahim Parkar | I build SOC tools for alert triage and incident response. | Kokan" src="./profile/cards/header-light.svg"></picture>
 </p>
 
 <p align="center">
