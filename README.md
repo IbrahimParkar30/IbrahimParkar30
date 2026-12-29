@@ -12,7 +12,7 @@
 
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stats-dark.svg"><img width="49%" alt="Commits: 26, PRs: 0, Issues: 0, Stars: 20, Repos: 10" src="./profile/cards/stats-light.svg"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/languages-dark.svg"><img width="49%" alt="Languages: HTML 61%, Python 28%, CSS 7%, Solidity 2%, Other 2%" src="./profile/cards/languages-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/languages-dark.svg"><img width="49%" alt="Languages: HTML 57%, Python 27%, JavaScript 8%, CSS 6%, Other 2%" src="./profile/cards/languages-light.svg"></picture>
 </p>
 
 <p align="center">
