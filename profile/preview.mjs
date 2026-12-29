@@ -3,24 +3,24 @@ const read=path=>readFileSync(path,'utf8');
 const installer=process.argv[2]?read(process.argv[2]):'';
 const {username}=JSON.parse(read('profile/config.json'));
 const github='https://github.com/'+username+'/'+username;
-const url=github+'/new/main?filename=.github%2Fworkflows%2Fprofile-cards.yml';
+const url=github+'/edit/main/.github/workflows/profile-cards.yml';
 const content=read('README.md').replace(/<picture><source [^>]+><img (.*?) src="\.\/profile\/cards\/(.+?)-light.svg"><\/picture>/g,(_,attrs,id)=>{
   const card=mode=>readFileSync('profile/cards/'+id+'-'+mode+'.svg').toString('base64');
   return `<img ${attrs} data-dark="${card('dark')}" data-light="${card('light')}">`;
 });
-const setup=installer?`<details><summary>Install on GitHub</summary>
-<section><h2>Set up daily updates</h2>
-<p>One workflow builds the cards and replaces the README on main after a successful run. The previous version stays in Git history.</p>
+const setup=installer?`<details><summary>Update on GitHub</summary>
+<section><h2>Apply the blue theme</h2>
+<p>The update uses your existing profile repository and keeps the daily refresh. The preview shows sample activity. GitHub will fetch your public activity when you commit.</p>
 <ol><li><button id="copy">Copy workflow</button> <span id="feedback" role="status"></span></li>
 <li><a target="_blank" rel="noopener" href="${url}">Open the GitHub file editor</a> and check the path is <code>.github/workflows/profile-cards.yml</code>.</li>
-<li>Paste the workflow and choose <b>Commit changes</b>. Check <a target="_blank" rel="noopener" href="${github}/actions">Actions</a> for the first run.</li></ol>
+<li>Replace all the existing text with the copied workflow and choose <b>Commit changes</b>. Check <a target="_blank" rel="noopener" href="${github}/actions">Actions</a> for the update.</li></ol>
 <label for="workflow">Review or copy manually</label><textarea id="workflow" spellcheck="false" readonly>${installer.replaceAll('&','&amp;').replaceAll('<','&lt;')}</textarea>
 </section></details>`:'';
 const html=`<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${username} · Profile preview</title>
 <style>
-*{box-sizing:border-box}body{--bg:#0d1117;--text:#e6edf3;--muted:#9ba6b1;--line:#30363d;--active:#ff7377;margin:0 auto;padding:0 14px 30px;max-width:924px;color:var(--text);background:var(--bg);font:14px/1.6 system-ui,sans-serif}
-body.light{--bg:white;--text:#1f2328;--muted:#59636e;--line:#d1d9e0;--active:#b81820}
+*{box-sizing:border-box}body{--bg:#0d1117;--text:#e6edf3;--muted:#9ba6b1;--line:#30363d;--active:#69ceff;margin:0 auto;padding:0 14px 30px;max-width:924px;color:var(--text);background:var(--bg);font:14px/1.6 system-ui,sans-serif}
+body.light{--bg:white;--text:#1f2328;--muted:#59636e;--line:#d1d9e0;--active:#126a96}
 header,nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}header{margin:20px 0 16px;justify-content:space-between}strong{font:600 14px monospace}
 button,summary{cursor:pointer;font:600 13px system-ui;background:transparent;color:var(--muted);padding:8px 12px;border:1px solid var(--line);border-radius:8px}
 button[aria-pressed=true],summary,#copy{color:var(--active);border-color:currentColor}summary{list-style:none}

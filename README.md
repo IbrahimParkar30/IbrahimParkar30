@@ -1,5 +1,11 @@
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/header-dark.svg"><img width="100%" alt="Ibrahim Parkar | Security operations &amp; automation | Khed, India" src="./profile/cards/header-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/header-dark.svg"><img width="100%" alt="Ibrahim Parkar | Security operations &amp; automation | Kokan" src="./profile/cards/header-light.svg"></picture>
+</p>
+
+<p align="center">
+<a href="https://github.com/IbrahimParkar30"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-1-dark.svg"><img width="32%" alt="GitHub" src="./profile/cards/link-1-light.svg"></picture></a>
+<a href="https://www.youtube.com/@shutteryourblinks"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-2-dark.svg"><img width="32%" alt="YouTube" src="./profile/cards/link-2-light.svg"></picture></a>
+<a href="https://tryhackme.com/p/Ibb07"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-3-dark.svg"><img width="32%" alt="TryHackMe" src="./profile/cards/link-3-light.svg"></picture></a>
 </p>
 
 <p align="center">
@@ -16,7 +22,7 @@
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/streak-dark.svg"><img width="100%" alt="39 contributions. Current streak: 1 days. Longest: 3 days." src="./profile/cards/streak-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/streak-dark.svg"><img width="100%" alt="39 contributions. Current streak: 1 day. Longest: 3 days." src="./profile/cards/streak-light.svg"></picture>
 </p>
 
 <p align="center">
@@ -31,12 +37,6 @@
 <p align="center">
 <a href="https://github.com/IbrahimParkar30/Phishing-Email-Detection-System-"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-3-dark.svg"><img width="49%" alt="Phishing Email Detector - Read email screenshots with OCR and flag signs of phishing." src="./profile/cards/project-3-light.svg"></picture></a>
 <a href="https://github.com/IbrahimParkar30/Secure-File-Storage-with-Encryption-and-Integrity-Verification"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-4-dark.svg"><img width="49%" alt="Secure File Vault - Encrypt files and verify their integrity before each download." src="./profile/cards/project-4-light.svg"></picture></a>
-</p>
-
-<p align="center">
-<a href="https://github.com/IbrahimParkar30"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-1-dark.svg"><img width="32%" alt="GitHub" src="./profile/cards/link-1-light.svg"></picture></a>
-<a href="https://www.youtube.com/@shutteryourblinks"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-2-dark.svg"><img width="32%" alt="YouTube" src="./profile/cards/link-2-light.svg"></picture></a>
-<a href="https://tryhackme.com/p/Ibb07"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-3-dark.svg"><img width="32%" alt="TryHackMe" src="./profile/cards/link-3-light.svg"></picture></a>
 </p>
 
 <p align="center">
