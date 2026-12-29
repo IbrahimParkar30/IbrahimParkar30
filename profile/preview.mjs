@@ -20,8 +20,8 @@ const setup=installer?`<details><summary>Update on GitHub</summary>
 const html=`<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${username} · Profile preview</title>
 <style>
-*{box-sizing:border-box}body{--bg:#0d1117;--text:#e6edf3;--muted:#9ba6b1;--line:#30363d;--active:#69ceff;margin:0 auto;padding:0 14px 30px;max-width:1230px;color:var(--text);background:var(--bg);font:14px/1.6 system-ui,sans-serif}
-body.light{--bg:white;--text:#1f2328;--muted:#59636e;--line:#d1d9e0;--active:#126a96}
+*{box-sizing:border-box}body{--bg:#0d1117;--text:#e6edf3;--muted:#9ba6b1;--line:#30363d;--active:#ff7377;margin:0 auto;padding:0 14px 30px;max-width:1230px;color:var(--text);background:var(--bg);font:14px/1.6 system-ui,sans-serif}
+body.light{--bg:white;--text:#1f2328;--muted:#59636e;--line:#d1d9e0;--active:#b81820}
 header,nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}header{margin:20px 0 16px;justify-content:space-between}strong{font:600 14px monospace}
 button,summary{cursor:pointer;font:600 13px system-ui;background:transparent;color:var(--muted);padding:8px 12px;border:1px solid var(--line);border-radius:8px}
 button[aria-pressed=true],summary,#copy{color:var(--active);border-color:currentColor}summary{list-style:none}

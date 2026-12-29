@@ -25,14 +25,14 @@ const font=await readFile(local('../node_modules/@fontsource/jetbrains-mono/file
 const fonts=new Map();
 const logos=await json('logos.json');
 const themes={
- dark:{bg:'#0b121b',line:'#162432',text:'#f3f7fc',sub:'#9aafc2',tile:'#111e2b',
-  q:['#102233','#10395a','#105985','#167fbb','#40b5fa'],
-  portrait:['#0e1c29','#10324c','#0e4970','#11689c','#228ac7','#43b0ea','#82d1fb','#cef0ff'],
-  langs:['#3aabf4','#85d5c1','#efca6c','#9f95ed','#59718a']},
- light:{bg:'#f4f9fe',line:'#deebf4',text:'#111e2e',sub:'#526a80',tile:'#e9f2fa',
-  q:['#e0edf8','#bbdef3','#7cbce5','#2585ba','#075589'],
-  portrait:['#e7f2fa','#082b48','#0c4169','#115983','#1d7fb7','#51a4d4','#85c8ee','#bbdff4'],
-  langs:['#1578b8','#27967d','#cd9413','#7767c9','#8aa4b7']}
+  dark:{tile:'#211112',bg:'#140A0B',line:'#2E1A1C',text:'#FBF3EC',sub:'#A98F8B',
+    q:['#24100F','#5A0D12','#9A1218','#E1141A','#FF5A5E'],
+    portrait:['#24100F','#540e14','#851218','#b91a22','#ec363e','#ff6565','#ff9a8c','#ffd6c2'],
+    langs:['#ff565b','#ff9c86','#be2732','#f6cbb7','#82303b']},
+  light:{tile:'#F4E6E1',bg:'#FBF3EC',line:'#EAD3CC',text:'#1E0B0C',sub:'#7A5E5A',
+    q:['#F1E2DD','#F7C6BF','#F08A80','#E1141A','#9A0B10'],
+    portrait:['#F1E2DD','#50080c','#790d11','#ab1016','#d82e33','#f56b65','#ff9783','#ffc5b3'],
+    langs:['#e1141a','#f58272','#94141b','#e9b395','#67252d']}
 };
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const times=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
@@ -146,17 +146,18 @@ function header(){
       out+=sq(x,y,step-2.65,tone<4?t.tile:q[0],2.7);
       if(tone>6)random+=sq(x,y,step-2.65,q[tone>10?3:tone>8?2:1],2.7);
       if(i>=0&&i<cols&&j>=0&&j<7&&i%6<5 && alphabet[name[Math.floor(i/6)]][j]&(16>>(i%6))){
-        lit+=sq(x,y,step-2.2,q[4],2.5);
+        lit+=sq(x,y,step-2.2,j<4?accent:q[3],2.5);
       }
     }
     const offset=1.02*(i+1)/cols;
     noise+=group(random,offset,'noise');
     pixels+=group(lit,.4+offset);
-    sparkle+=group(lit.replaceAll(q[4],t.text),offset,'glint');
+    sparkle+=group(lit.replaceAll(accent,t.text).replaceAll(q[3],t.text),offset,'glint');
   }
   return out+noise+pixels+sparkle+
-    group(txt(434,303,cfg.role,28,t.text,'start',816),.7,'fade')+
-    (cfg.location?group(sq(436,338,13,accent,2)+txt(463,352,cfg.location,23,t.sub,'start',766),.9,'fade'):'');
+    group(txt(435,313,cfg.role,36,t.text,'start',805),.8,'fade')+
+    group(icon('user',435,347,25,accent)+txt(475,368,cfg.fullName,24,t.sub,'start',308)+
+      (cfg.location?icon('pin',808,347,25,accent)+txt(848,368,cfg.location,24,t.sub,'start',397):''),1.0,'fade');
 }
 function about(){
   let out=heading('log','about');
