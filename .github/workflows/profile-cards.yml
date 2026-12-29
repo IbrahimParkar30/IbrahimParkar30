@@ -1,0 +1,1540 @@
+name: Profile cards
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 1 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'profile/**'
+      - '!profile/cards/**'
+      - '.github/workflows/profile-cards.yml'
+      - 'package*.json'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-cards
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Set up the profile generator on first run
+        run: |
+          set -eu
+          if [ -f profile/config.json ]; then
+            echo "Using the existing profile configuration."
+            exit 0
+          fi
+          mkdir -p profile
+          if [ -e package.json ]; then echo "Existing file detected at package.json. Stopping before commit."; exit 1; fi
+          cat >> package.json <<'END_PROFILE_FILE'
+          {
+            "name": "ibrahim-square-profile",
+            "private": true,
+            "version": "1.0.0",
+            "type": "module",
+            "engines": {
+              "node": ">=22"
+            },
+            "scripts": {
+              "fetch": "node profile/fetch.mjs",
+              "render": "node profile/render.mjs",
+              "test": "node --test profile/test.mjs",
+              "preview": "node profile/preview.mjs"
+            },
+            "dependencies": {
+              "@fontsource/jetbrains-mono": "5.2.5",
+              "saxes": "6.0.0",
+              "sharp": "0.34.5",
+              "simple-icons": "15.20.0",
+              "subset-font": "2.4.0"
+            }
+          }
+          END_PROFILE_FILE
+          if [ -e package-lock.json ]; then echo "Existing file detected at package-lock.json. Stopping before commit."; exit 1; fi
+          cat >> package-lock.json <<'END_PROFILE_FILE'
+          {
+            "name": "ibrahim-square-profile",
+            "version": "1.0.0",
+            "lockfileVersion": 3,
+            "requires": true,
+            "packages": {
+              "": {
+                "name": "ibrahim-square-profile",
+                "version": "1.0.0",
+                "dependencies": {
+                  "@fontsource/jetbrains-mono": "5.2.5",
+                  "saxes": "6.0.0",
+                  "sharp": "0.34.5",
+                  "simple-icons": "15.20.0",
+                  "subset-font": "2.4.0"
+                },
+                "engines": {
+                  "node": ">=22"
+                }
+              },
+              "node_modules/@emnapi/runtime": {
+                "version": "1.11.3",
+                "resolved": "https://registry.npmjs.org/@emnapi/runtime/-/runtime-1.11.3.tgz",
+                "integrity": "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==",
+                "license": "MIT",
+                "optional": true,
+                "dependencies": {
+                  "tslib": "^2.4.0"
+                }
+              },
+              "node_modules/@fontsource/jetbrains-mono": {
+                "version": "5.2.5",
+                "resolved": "https://registry.npmjs.org/@fontsource/jetbrains-mono/-/jetbrains-mono-5.2.5.tgz",
+                "integrity": "sha512-TPZ9b/uq38RMdrlZZkl0RwN8Ju9JxuqMETrw76pUQFbGtE1QbwQaNsLlnUrACNNBNbd0NZRXiJJSkC8ajPgbew==",
+                "license": "OFL-1.1",
+                "funding": {
+                  "url": "https://github.com/sponsors/ayuhito"
+                }
+              },
+              "node_modules/@img/colour": {
+                "version": "1.1.0",
+                "resolved": "https://registry.npmjs.org/@img/colour/-/colour-1.1.0.tgz",
+                "integrity": "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==",
+                "license": "MIT",
+                "engines": {
+                  "node": ">=18"
+                }
+              },
+              "node_modules/@img/sharp-darwin-arm64": {
+                "version": "0.34.5",
+                "resolved": "https://registry.npmjs.org/@img/sharp-darwin-arm64/-/sharp-darwin-arm64-0.34.5.tgz",
+                "integrity": "sha512-imtQ3WMJXbMY4fxb/Ndp6HBTNVtWCUI0WdobyheGf5+ad6xX8VIDO8u2xE4qc/fr08CKG/7dDseFtn6M6g/r3w==",
+                "cpu": [
+                  "arm64"
+                ],
+                "license": "Apache-2.0",
+                "optional": true,
+                "os": [
+                  "darwin"
+                ],
+                "engines": {
+                  "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+                },
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                },
+                "optionalDependencies": {
+                  "@img/sharp-libvips-darwin-arm64": "1.2.4"
+                }
+              },
+              "node_modules/@img/sharp-darwin-x64": {
+                "version": "0.34.5",
+                "resolved": "https://registry.npmjs.org/@img/sharp-darwin-x64/-/sharp-darwin-x64-0.34.5.tgz",
+                "integrity": "sha512-YNEFAF/4KQ/PeW0N+r+aVVsoIY0/qxxikF2SWdp+NRkmMB7y9LBZAVqQ4yhGCm/H3H270OSykqmQMKLBhBJDEw==",
+                "cpu": [
+                  "x64"
+                ],
+                "license": "Apache-2.0",
+                "optional": true,
+                "os": [
+                  "darwin"
+                ],
+                "engines": {
+                  "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+                },
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                },
+                "optionalDependencies": {
+                  "@img/sharp-libvips-darwin-x64": "1.2.4"
+                }
+              },
+              "node_modules/@img/sharp-libvips-darwin-arm64": {
+                "version": "1.2.4",
+                "resolved": "https://registry.npmjs.org/@img/sharp-libvips-darwin-arm64/-/sharp-libvips-darwin-arm64-1.2.4.tgz",
+                "integrity": "sha512-zqjjo7RatFfFoP0MkQ51jfuFZBnVE2pRiaydKJ1G/rHZvnsrHAOcQALIi9sA5co5xenQdTugCvtb1cuf78Vf4g==",
+                "cpu": [
+                  "arm64"
+                ],
+                "license": "LGPL-3.0-or-later",
+                "optional": true,
+                "os": [
+                  "darwin"
+                ],
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                }
+              },
+              "node_modules/@img/sharp-libvips-darwin-x64": {
+                "version": "1.2.4",
+                "resolved": "https://registry.npmjs.org/@img/sharp-libvips-darwin-x64/-/sharp-libvips-darwin-x64-1.2.4.tgz",
+                "integrity": "sha512-1IOd5xfVhlGwX+zXv2N93k0yMONvUlANylbJw1eTah8K/Jtpi15KC+WSiaX/nBmbm2HxRM1gZ0nSdjSsrZbGKg==",
+                "cpu": [
+                  "x64"
+                ],
+                "license": "LGPL-3.0-or-later",
+                "optional": true,
+                "os": [
+                  "darwin"
+                ],
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                }
+              },
+              "node_modules/@img/sharp-libvips-linux-arm": {
+                "version": "1.2.4",
+                "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm/-/sharp-libvips-linux-arm-1.2.4.tgz",
+                "integrity": "sha512-bFI7xcKFELdiNCVov8e44Ia4u2byA+l3XtsAj+Q8tfCwO6BQ8iDojYdvoPMqsKDkuoOo+X6HZA0s0q11ANMQ8A==",
+                "cpu": [
+                  "arm"
+                ],
+                "libc": [
+                  "glibc"
+                ],
+                "license": "LGPL-3.0-or-later",
+                "optional": true,
+                "os": [
+                  "linux"
+                ],
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                }
+              },
+              "node_modules/@img/sharp-libvips-linux-arm64": {
+                "version": "1.2.4",
+                "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm64/-/sharp-libvips-linux-arm64-1.2.4.tgz",
+                "integrity": "sha512-excjX8DfsIcJ10x1Kzr4RcWe1edC9PquDRRPx3YVCvQv+U5p7Yin2s32ftzikXojb1PIFc/9Mt28/y+iRklkrw==",
+                "cpu": [
+                  "arm64"
+                ],
+                "libc": [
+                  "glibc"
+                ],
+                "license": "LGPL-3.0-or-later",
+                "optional": true,
+                "os": [
+                  "linux"
+                ],
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                }
+              },
+              "node_modules/@img/sharp-libvips-linux-ppc64": {
+                "version": "1.2.4",
+                "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-ppc64/-/sharp-libvips-linux-ppc64-1.2.4.tgz",
+                "integrity": "sha512-FMuvGijLDYG6lW+b/UvyilUWu5Ayu+3r2d1S8notiGCIyYU/76eig1UfMmkZ7vwgOrzKzlQbFSuQfgm7GYUPpA==",
+                "cpu": [
+                  "ppc64"
+                ],
+                "libc": [
+                  "glibc"
+                ],
+                "license": "LGPL-3.0-or-later",
+                "optional": true,
+                "os": [
+                  "linux"
+                ],
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                }
+              },
+              "node_modules/@img/sharp-libvips-linux-riscv64": {
+                "version": "1.2.4",
+                "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-riscv64/-/sharp-libvips-linux-riscv64-1.2.4.tgz",
+                "integrity": "sha512-oVDbcR4zUC0ce82teubSm+x6ETixtKZBh/qbREIOcI3cULzDyb18Sr/Wcyx7NRQeQzOiHTNbZFF1UwPS2scyGA==",
+                "cpu": [
+                  "riscv64"
+                ],
+                "libc": [
+                  "glibc"
+                ],
+                "license": "LGPL-3.0-or-later",
+                "optional": true,
+                "os": [
+                  "linux"
+                ],
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                }
+              },
+              "node_modules/@img/sharp-libvips-linux-s390x": {
+                "version": "1.2.4",
+                "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-s390x/-/sharp-libvips-linux-s390x-1.2.4.tgz",
+                "integrity": "sha512-qmp9VrzgPgMoGZyPvrQHqk02uyjA0/QrTO26Tqk6l4ZV0MPWIW6LTkqOIov+J1yEu7MbFQaDpwdwJKhbJvuRxQ==",
+                "cpu": [
+                  "s390x"
+                ],
+                "libc": [
+                  "glibc"
+                ],
+                "license": "LGPL-3.0-or-later",
+                "optional": true,
+                "os": [
+                  "linux"
+                ],
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                }
+              },
+              "node_modules/@img/sharp-libvips-linux-x64": {
+                "version": "1.2.4",
+                "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.2.4.tgz",
+                "integrity": "sha512-tJxiiLsmHc9Ax1bz3oaOYBURTXGIRDODBqhveVHonrHJ9/+k89qbLl0bcJns+e4t4rvaNBxaEZsFtSfAdquPrw==",
+                "cpu": [
+                  "x64"
+                ],
+                "libc": [
+                  "glibc"
+                ],
+                "license": "LGPL-3.0-or-later",
+                "optional": true,
+                "os": [
+                  "linux"
+                ],
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                }
+              },
+              "node_modules/@img/sharp-libvips-linuxmusl-arm64": {
+                "version": "1.2.4",
+                "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-arm64/-/sharp-libvips-linuxmusl-arm64-1.2.4.tgz",
+                "integrity": "sha512-FVQHuwx1IIuNow9QAbYUzJ+En8KcVm9Lk5+uGUQJHaZmMECZmOlix9HnH7n1TRkXMS0pGxIJokIVB9SuqZGGXw==",
+                "cpu": [
+                  "arm64"
+                ],
+                "libc": [
+                  "musl"
+                ],
+                "license": "LGPL-3.0-or-later",
+                "optional": true,
+                "os": [
+                  "linux"
+                ],
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                }
+              },
+              "node_modules/@img/sharp-libvips-linuxmusl-x64": {
+                "version": "1.2.4",
+                "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-x64/-/sharp-libvips-linuxmusl-x64-1.2.4.tgz",
+                "integrity": "sha512-+LpyBk7L44ZIXwz/VYfglaX/okxezESc6UxDSoyo2Ks6Jxc4Y7sGjpgU9s4PMgqgjj1gZCylTieNamqA1MF7Dg==",
+                "cpu": [
+                  "x64"
+                ],
+                "libc": [
+                  "musl"
+                ],
+                "license": "LGPL-3.0-or-later",
+                "optional": true,
+                "os": [
+                  "linux"
+                ],
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                }
+              },
+              "node_modules/@img/sharp-linux-arm": {
+                "version": "0.34.5",
+                "resolved": "https://registry.npmjs.org/@img/sharp-linux-arm/-/sharp-linux-arm-0.34.5.tgz",
+                "integrity": "sha512-9dLqsvwtg1uuXBGZKsxem9595+ujv0sJ6Vi8wcTANSFpwV/GONat5eCkzQo/1O6zRIkh0m/8+5BjrRr7jDUSZw==",
+                "cpu": [
+                  "arm"
+                ],
+                "libc": [
+                  "glibc"
+                ],
+                "license": "Apache-2.0",
+                "optional": true,
+                "os": [
+                  "linux"
+                ],
+                "engines": {
+                  "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+                },
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                },
+                "optionalDependencies": {
+                  "@img/sharp-libvips-linux-arm": "1.2.4"
+                }
+              },
+              "node_modules/@img/sharp-linux-arm64": {
+                "version": "0.34.5",
+                "resolved": "https://registry.npmjs.org/@img/sharp-linux-arm64/-/sharp-linux-arm64-0.34.5.tgz",
+                "integrity": "sha512-bKQzaJRY/bkPOXyKx5EVup7qkaojECG6NLYswgktOZjaXecSAeCWiZwwiFf3/Y+O1HrauiE3FVsGxFg8c24rZg==",
+                "cpu": [
+                  "arm64"
+                ],
+                "libc": [
+                  "glibc"
+                ],
+                "license": "Apache-2.0",
+                "optional": true,
+                "os": [
+                  "linux"
+                ],
+                "engines": {
+                  "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+                },
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                },
+                "optionalDependencies": {
+                  "@img/sharp-libvips-linux-arm64": "1.2.4"
+                }
+              },
+              "node_modules/@img/sharp-linux-ppc64": {
+                "version": "0.34.5",
+                "resolved": "https://registry.npmjs.org/@img/sharp-linux-ppc64/-/sharp-linux-ppc64-0.34.5.tgz",
+                "integrity": "sha512-7zznwNaqW6YtsfrGGDA6BRkISKAAE1Jo0QdpNYXNMHu2+0dTrPflTLNkpc8l7MUP5M16ZJcUvysVWWrMefZquA==",
+                "cpu": [
+                  "ppc64"
+                ],
+                "libc": [
+                  "glibc"
+                ],
+                "license": "Apache-2.0",
+                "optional": true,
+                "os": [
+                  "linux"
+                ],
+                "engines": {
+                  "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+                },
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                },
+                "optionalDependencies": {
+                  "@img/sharp-libvips-linux-ppc64": "1.2.4"
+                }
+              },
+              "node_modules/@img/sharp-linux-riscv64": {
+                "version": "0.34.5",
+                "resolved": "https://registry.npmjs.org/@img/sharp-linux-riscv64/-/sharp-linux-riscv64-0.34.5.tgz",
+                "integrity": "sha512-51gJuLPTKa7piYPaVs8GmByo7/U7/7TZOq+cnXJIHZKavIRHAP77e3N2HEl3dgiqdD/w0yUfiJnII77PuDDFdw==",
+                "cpu": [
+                  "riscv64"
+                ],
+                "libc": [
+                  "glibc"
+                ],
+                "license": "Apache-2.0",
+                "optional": true,
+                "os": [
+                  "linux"
+                ],
+                "engines": {
+                  "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+                },
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                },
+                "optionalDependencies": {
+                  "@img/sharp-libvips-linux-riscv64": "1.2.4"
+                }
+              },
+              "node_modules/@img/sharp-linux-s390x": {
+                "version": "0.34.5",
+                "resolved": "https://registry.npmjs.org/@img/sharp-linux-s390x/-/sharp-linux-s390x-0.34.5.tgz",
+                "integrity": "sha512-nQtCk0PdKfho3eC5MrbQoigJ2gd1CgddUMkabUj+rBevs8tZ2cULOx46E7oyX+04WGfABgIwmMC0VqieTiR4jg==",
+                "cpu": [
+                  "s390x"
+                ],
+                "libc": [
+                  "glibc"
+                ],
+                "license": "Apache-2.0",
+                "optional": true,
+                "os": [
+                  "linux"
+                ],
+                "engines": {
+                  "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+                },
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                },
+                "optionalDependencies": {
+                  "@img/sharp-libvips-linux-s390x": "1.2.4"
+                }
+              },
+              "node_modules/@img/sharp-linux-x64": {
+                "version": "0.34.5",
+                "resolved": "https://registry.npmjs.org/@img/sharp-linux-x64/-/sharp-linux-x64-0.34.5.tgz",
+                "integrity": "sha512-MEzd8HPKxVxVenwAa+JRPwEC7QFjoPWuS5NZnBt6B3pu7EG2Ge0id1oLHZpPJdn3OQK+BQDiw9zStiHBTJQQQQ==",
+                "cpu": [
+                  "x64"
+                ],
+                "libc": [
+                  "glibc"
+                ],
+                "license": "Apache-2.0",
+                "optional": true,
+                "os": [
+                  "linux"
+                ],
+                "engines": {
+                  "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+                },
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                },
+                "optionalDependencies": {
+                  "@img/sharp-libvips-linux-x64": "1.2.4"
+                }
+              },
+              "node_modules/@img/sharp-linuxmusl-arm64": {
+                "version": "0.34.5",
+                "resolved": "https://registry.npmjs.org/@img/sharp-linuxmusl-arm64/-/sharp-linuxmusl-arm64-0.34.5.tgz",
+                "integrity": "sha512-fprJR6GtRsMt6Kyfq44IsChVZeGN97gTD331weR1ex1c1rypDEABN6Tm2xa1wE6lYb5DdEnk03NZPqA7Id21yg==",
+                "cpu": [
+                  "arm64"
+                ],
+                "libc": [
+                  "musl"
+                ],
+                "license": "Apache-2.0",
+                "optional": true,
+                "os": [
+                  "linux"
+                ],
+                "engines": {
+                  "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+                },
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                },
+                "optionalDependencies": {
+                  "@img/sharp-libvips-linuxmusl-arm64": "1.2.4"
+                }
+              },
+              "node_modules/@img/sharp-linuxmusl-x64": {
+                "version": "0.34.5",
+                "resolved": "https://registry.npmjs.org/@img/sharp-linuxmusl-x64/-/sharp-linuxmusl-x64-0.34.5.tgz",
+                "integrity": "sha512-Jg8wNT1MUzIvhBFxViqrEhWDGzqymo3sV7z7ZsaWbZNDLXRJZoRGrjulp60YYtV4wfY8VIKcWidjojlLcWrd8Q==",
+                "cpu": [
+                  "x64"
+                ],
+                "libc": [
+                  "musl"
+                ],
+                "license": "Apache-2.0",
+                "optional": true,
+                "os": [
+                  "linux"
+                ],
+                "engines": {
+                  "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+                },
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                },
+                "optionalDependencies": {
+                  "@img/sharp-libvips-linuxmusl-x64": "1.2.4"
+                }
+              },
+              "node_modules/@img/sharp-wasm32": {
+                "version": "0.34.5",
+                "resolved": "https://registry.npmjs.org/@img/sharp-wasm32/-/sharp-wasm32-0.34.5.tgz",
+                "integrity": "sha512-OdWTEiVkY2PHwqkbBI8frFxQQFekHaSSkUIJkwzclWZe64O1X4UlUjqqqLaPbUpMOQk6FBu/HtlGXNblIs0huw==",
+                "cpu": [
+                  "wasm32"
+                ],
+                "license": "Apache-2.0 AND LGPL-3.0-or-later AND MIT",
+                "optional": true,
+                "dependencies": {
+                  "@emnapi/runtime": "^1.7.0"
+                },
+                "engines": {
+                  "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+                },
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                }
+              },
+              "node_modules/@img/sharp-win32-arm64": {
+                "version": "0.34.5",
+                "resolved": "https://registry.npmjs.org/@img/sharp-win32-arm64/-/sharp-win32-arm64-0.34.5.tgz",
+                "integrity": "sha512-WQ3AgWCWYSb2yt+IG8mnC6Jdk9Whs7O0gxphblsLvdhSpSTtmu69ZG1Gkb6NuvxsNACwiPV6cNSZNzt0KPsw7g==",
+                "cpu": [
+                  "arm64"
+                ],
+                "license": "Apache-2.0 AND LGPL-3.0-or-later",
+                "optional": true,
+                "os": [
+                  "win32"
+                ],
+                "engines": {
+                  "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+                },
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                }
+              },
+              "node_modules/@img/sharp-win32-ia32": {
+                "version": "0.34.5",
+                "resolved": "https://registry.npmjs.org/@img/sharp-win32-ia32/-/sharp-win32-ia32-0.34.5.tgz",
+                "integrity": "sha512-FV9m/7NmeCmSHDD5j4+4pNI8Cp3aW+JvLoXcTUo0IqyjSfAZJ8dIUmijx1qaJsIiU+Hosw6xM5KijAWRJCSgNg==",
+                "cpu": [
+                  "ia32"
+                ],
+                "license": "Apache-2.0 AND LGPL-3.0-or-later",
+                "optional": true,
+                "os": [
+                  "win32"
+                ],
+                "engines": {
+                  "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+                },
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                }
+              },
+              "node_modules/@img/sharp-win32-x64": {
+                "version": "0.34.5",
+                "resolved": "https://registry.npmjs.org/@img/sharp-win32-x64/-/sharp-win32-x64-0.34.5.tgz",
+                "integrity": "sha512-+29YMsqY2/9eFEiW93eqWnuLcWcufowXewwSNIT6UwZdUUCrM3oFjMWH/Z6/TMmb4hlFenmfAVbpWeup2jryCw==",
+                "cpu": [
+                  "x64"
+                ],
+                "license": "Apache-2.0 AND LGPL-3.0-or-later",
+                "optional": true,
+                "os": [
+                  "win32"
+                ],
+                "engines": {
+                  "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+                },
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                }
+              },
+              "node_modules/argparse": {
+                "version": "2.0.1",
+                "resolved": "https://registry.npmjs.org/argparse/-/argparse-2.0.1.tgz",
+                "integrity": "sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==",
+                "license": "Python-2.0"
+              },
+              "node_modules/detect-libc": {
+                "version": "2.1.2",
+                "resolved": "https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz",
+                "integrity": "sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==",
+                "license": "Apache-2.0",
+                "engines": {
+                  "node": ">=8"
+                }
+              },
+              "node_modules/fontverter": {
+                "version": "2.1.0",
+                "resolved": "https://registry.npmjs.org/fontverter/-/fontverter-2.1.0.tgz",
+                "integrity": "sha512-UhH5aYymXL1bM8V5CA88V+aUe5Ypxu810AYjepQpdk5mLb8SA3xs+HeSr/vUkhEBL9oLhWCx7ezuge6/mqpT0A==",
+                "license": "BSD-3-Clause",
+                "dependencies": {
+                  "wawoff2": "^2.0.0",
+                  "woff2sfnt-sfnt2woff": "^1.0.0"
+                }
+              },
+              "node_modules/harfbuzzjs": {
+                "version": "0.4.15",
+                "resolved": "https://registry.npmjs.org/harfbuzzjs/-/harfbuzzjs-0.4.15.tgz",
+                "integrity": "sha512-p1edvnlc+vpRe2kz7OKzcscf0gyFiDZpco+miDxAiiZ67cu1oNlbuOkmP/A/i1l/w938VrkF2FdZ8scNcnkPrQ==",
+                "license": "MIT"
+              },
+              "node_modules/lodash": {
+                "version": "4.18.1",
+                "resolved": "https://registry.npmjs.org/lodash/-/lodash-4.18.1.tgz",
+                "integrity": "sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==",
+                "license": "MIT"
+              },
+              "node_modules/p-limit": {
+                "version": "3.1.0",
+                "resolved": "https://registry.npmjs.org/p-limit/-/p-limit-3.1.0.tgz",
+                "integrity": "sha512-TYOanM3wGwNGsZN2cVTYPArw454xnXj5qmWF1bEoAc4+cU/ol7GVh7odevjp1FNHduHc3KZMcFduxU5Xc6uJRQ==",
+                "license": "MIT",
+                "dependencies": {
+                  "yocto-queue": "^0.1.0"
+                },
+                "engines": {
+                  "node": ">=10"
+                },
+                "funding": {
+                  "url": "https://github.com/sponsors/sindresorhus"
+                }
+              },
+              "node_modules/pako": {
+                "version": "1.0.11",
+                "resolved": "https://registry.npmjs.org/pako/-/pako-1.0.11.tgz",
+                "integrity": "sha512-4hLB8Py4zZce5s4yd9XzopqwVv/yGNhV1Bl8NTmCq1763HeK2+EwVTv+leGeL13Dnh2wfbqowVPXCIO0z4taYw==",
+                "license": "(MIT AND Zlib)"
+              },
+              "node_modules/saxes": {
+                "version": "6.0.0",
+                "resolved": "https://registry.npmjs.org/saxes/-/saxes-6.0.0.tgz",
+                "integrity": "sha512-xAg7SOnEhrm5zI3puOOKyy1OMcMlIJZYNJY7xLBwSze0UjhPLnWfj2GF2EpT0jmzaJKIWKHLsaSSajf35bcYnA==",
+                "license": "ISC",
+                "dependencies": {
+                  "xmlchars": "^2.2.0"
+                },
+                "engines": {
+                  "node": ">=v12.22.7"
+                }
+              },
+              "node_modules/semver": {
+                "version": "7.8.6",
+                "resolved": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz",
+                "integrity": "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==",
+                "license": "ISC",
+                "bin": {
+                  "semver": "bin/semver.js"
+                },
+                "engines": {
+                  "node": ">=10"
+                }
+              },
+              "node_modules/sharp": {
+                "version": "0.34.5",
+                "resolved": "https://registry.npmjs.org/sharp/-/sharp-0.34.5.tgz",
+                "integrity": "sha512-Ou9I5Ft9WNcCbXrU9cMgPBcCK8LiwLqcbywW3t4oDV37n1pzpuNLsYiAV8eODnjbtQlSDwZ2cUEeQz4E54Hltg==",
+                "hasInstallScript": true,
+                "license": "Apache-2.0",
+                "dependencies": {
+                  "@img/colour": "^1.0.0",
+                  "detect-libc": "^2.1.2",
+                  "semver": "^7.7.3"
+                },
+                "engines": {
+                  "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+                },
+                "funding": {
+                  "url": "https://opencollective.com/libvips"
+                },
+                "optionalDependencies": {
+                  "@img/sharp-darwin-arm64": "0.34.5",
+                  "@img/sharp-darwin-x64": "0.34.5",
+                  "@img/sharp-libvips-darwin-arm64": "1.2.4",
+                  "@img/sharp-libvips-darwin-x64": "1.2.4",
+                  "@img/sharp-libvips-linux-arm": "1.2.4",
+                  "@img/sharp-libvips-linux-arm64": "1.2.4",
+                  "@img/sharp-libvips-linux-ppc64": "1.2.4",
+                  "@img/sharp-libvips-linux-riscv64": "1.2.4",
+                  "@img/sharp-libvips-linux-s390x": "1.2.4",
+                  "@img/sharp-libvips-linux-x64": "1.2.4",
+                  "@img/sharp-libvips-linuxmusl-arm64": "1.2.4",
+                  "@img/sharp-libvips-linuxmusl-x64": "1.2.4",
+                  "@img/sharp-linux-arm": "0.34.5",
+                  "@img/sharp-linux-arm64": "0.34.5",
+                  "@img/sharp-linux-ppc64": "0.34.5",
+                  "@img/sharp-linux-riscv64": "0.34.5",
+                  "@img/sharp-linux-s390x": "0.34.5",
+                  "@img/sharp-linux-x64": "0.34.5",
+                  "@img/sharp-linuxmusl-arm64": "0.34.5",
+                  "@img/sharp-linuxmusl-x64": "0.34.5",
+                  "@img/sharp-wasm32": "0.34.5",
+                  "@img/sharp-win32-arm64": "0.34.5",
+                  "@img/sharp-win32-ia32": "0.34.5",
+                  "@img/sharp-win32-x64": "0.34.5"
+                }
+              },
+              "node_modules/simple-icons": {
+                "version": "15.20.0",
+                "resolved": "https://registry.npmjs.org/simple-icons/-/simple-icons-15.20.0.tgz",
+                "integrity": "sha512-vo7/gojtNbh+dzKx6TGriI26O8MDn2MYUJUU4hKso6mTK1tFWl1OFPIg+D2BiAvXdyAy4z+gk/K1NvpYxh9D1A==",
+                "funding": [
+                  {
+                    "type": "opencollective",
+                    "url": "https://opencollective.com/simple-icons"
+                  },
+                  {
+                    "type": "github",
+                    "url": "https://github.com/sponsors/simple-icons"
+                  }
+                ],
+                "license": "CC0-1.0",
+                "engines": {
+                  "node": ">=0.12.18"
+                }
+              },
+              "node_modules/subset-font": {
+                "version": "2.4.0",
+                "resolved": "https://registry.npmjs.org/subset-font/-/subset-font-2.4.0.tgz",
+                "integrity": "sha512-DA/45nIj4NiseVdfHxVdVGL7hvNo3Ol6HjEm3KSYtPyDcsr6jh8Q37vSgz+A722wMfUd6nL8kgsi7uGv9DExXQ==",
+                "license": "BSD-3-Clause",
+                "dependencies": {
+                  "fontverter": "^2.0.0",
+                  "harfbuzzjs": "^0.4.0",
+                  "lodash": "^4.17.21",
+                  "p-limit": "^3.1.0"
+                }
+              },
+              "node_modules/tslib": {
+                "version": "2.9.1",
+                "resolved": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz",
+                "integrity": "sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==",
+                "license": "0BSD",
+                "optional": true
+              },
+              "node_modules/wawoff2": {
+                "version": "2.0.1",
+                "resolved": "https://registry.npmjs.org/wawoff2/-/wawoff2-2.0.1.tgz",
+                "integrity": "sha512-r0CEmvpH63r4T15ebFqeOjGqU4+EgTx4I510NtK35EMciSdcTxCw3Byy3JnBonz7iyIFZ0AbVo0bbFpEVuhCYA==",
+                "license": "MIT",
+                "dependencies": {
+                  "argparse": "^2.0.1"
+                },
+                "bin": {
+                  "woff2_compress.js": "bin/woff2_compress.js",
+                  "woff2_decompress.js": "bin/woff2_decompress.js"
+                }
+              },
+              "node_modules/woff2sfnt-sfnt2woff": {
+                "version": "1.0.0",
+                "resolved": "https://registry.npmjs.org/woff2sfnt-sfnt2woff/-/woff2sfnt-sfnt2woff-1.0.0.tgz",
+                "integrity": "sha512-edK4COc1c1EpRfMqCZO1xJOvdUtM5dbVb9iz97rScvnTevqEB3GllnLWCmMVp1MfQBdF1DFg/11I0rSyAdS4qQ==",
+                "license": "MIT",
+                "dependencies": {
+                  "pako": "^1.0.7"
+                }
+              },
+              "node_modules/xmlchars": {
+                "version": "2.2.0",
+                "resolved": "https://registry.npmjs.org/xmlchars/-/xmlchars-2.2.0.tgz",
+                "integrity": "sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw==",
+                "license": "MIT"
+              },
+              "node_modules/yocto-queue": {
+                "version": "0.1.0",
+                "resolved": "https://registry.npmjs.org/yocto-queue/-/yocto-queue-0.1.0.tgz",
+                "integrity": "sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==",
+                "license": "MIT",
+                "engines": {
+                  "node": ">=10"
+                },
+                "funding": {
+                  "url": "https://github.com/sponsors/sindresorhus"
+                }
+              }
+            }
+          }
+          END_PROFILE_FILE
+          printf '\n' >> .gitignore
+          cat >> .gitignore <<'END_PROFILE_FILE'
+          node_modules/
+          profile/data/
+          preview.html
+          END_PROFILE_FILE
+          if [ -e profile/config.json ]; then echo "Existing file detected at profile/config.json. Stopping before commit."; exit 1; fi
+          cat >> profile/config.json <<'END_PROFILE_FILE'
+          {
+            "username": "IbrahimParkar30",
+            "name": "Ibrahim",
+            "fullName": "Ibrahim Parkar",
+            "role": "Security operations & automation",
+            "location": "Khed, India",
+            "photo": { "file": "avatar.jpg", "crop": null, "background": 241 },
+            "about": [
+              ["Test alert triage in my Splunk lab", "Dec 2026"],
+              ["Investigate Windows events on TryHackMe", "Dec 2026"],
+              ["Flag unusual privileged access with Python", "Jul 2026"],
+              ["Build my first web projects", "2024"]
+            ],
+            "stack": [
+              ["Splunk","Splunk"], ["Sysmon","pulse"], ["Wireshark","Wireshark"], ["VirusTotal","Virustotal"],
+              ["n8n","N8n"], ["TryHackMe","Tryhackme"], ["Kali Linux","Kalilinux"], ["VirtualBox","Virtualbox"],
+              ["Python","Python"], ["Flask","Flask"], ["JavaScript","Javascript"], ["PowerShell","shell"],
+              ["Bash","Gnubash"], ["Linux","Linux"], ["Windows","windows"], ["Git","Git"]
+            ],
+            "projects": [
+              {"name":"SOC Lab","url":"https://github.com/IbrahimParkar30/SOC-Lab-AI-Assisted-SIEM-SOAR","description":"Enrich Splunk alerts and turn the evidence into incident reports.","language":"JavaScript","tags":["Splunk","n8n","SOAR"],"icon":"pulse"},
+              {"name":"PAM Anomaly Detection","url":"https://github.com/IbrahimParkar30/AI-Powered-PAM-Anomaly-Detection","description":"Spot unusual privileged sessions with an Isolation Forest model.","language":"Python","tags":["MITRE","Streamlit"],"icon":"shield"},
+              {"name":"Phishing Email Detector","url":"https://github.com/IbrahimParkar30/Phishing-Email-Detection-System-","description":"Read email screenshots with OCR and flag signs of phishing.","language":"Python","tags":["OCR","Email"],"icon":"mail"},
+              {"name":"Secure File Vault","url":"https://github.com/IbrahimParkar30/Secure-File-Storage-with-Encryption-and-Integrity-Verification","description":"Encrypt files and verify their integrity before each download.","language":"HTML","tags":["Flask","AES-256","Web3"],"icon":"lock"}
+            ],
+            "links": [
+              ["GitHub","Github","https://github.com/IbrahimParkar30"],
+              ["YouTube","Youtube","https://www.youtube.com/@shutteryourblinks"],
+              ["TryHackMe","Tryhackme","https://tryhackme.com/p/Ibb07"]
+            ]
+          }
+          END_PROFILE_FILE
+          if [ -e profile/portrait.json ]; then echo "Existing file detected at profile/portrait.json. Stopping before commit."; exit 1; fi
+          cat >> profile/portrait.json <<'END_PROFILE_FILE'
+          [
+            "0000000000000000000000000000000000000000",
+            "0000000000001233303000000000000000000000",
+            "0000000000234433444330000000000000000000",
+            "0000000021344324332123323000000000000000",
+            "0000000033431112112111222320000000000000",
+            "0000000443211111111111111122000000000000",
+            "0000000431111111111111111111200000000000",
+            "0000004421111112221111111111000000000000",
+            "0000003324322455554332111111110000000000",
+            "0000000432255666555542111121111000000000",
+            "0000000322567666555544321111111100000000",
+            "0000000424666665555443321111111100000000",
+            "0000000035666665555443111111111110000000",
+            "0000000005776544433334321111111110000000",
+            "0000000005565344433223331111111110000000",
+            "0000000004244444332333332111111110000000",
+            "0000000555435443322234431110121110000000",
+            "0000005544355333222334442012343110000000",
+            "0000000433464223333344443134333210000000",
+            "0000000433654423334444442133233200000000",
+            "0000000333543434554444432243233100000000",
+            "0000000004543235665444432333332100000000",
+            "0000000005644234555444333334431000000000",
+            "0000000005545432244444433334311000000000",
+            "0000000000444543454344433333211000000000",
+            "0000000000456545654444333334210000000000",
+            "0000000000564355544433333334310000000000",
+            "0000000000066666543333332334310000000000",
+            "0000000000056644322333223333300000000000",
+            "0000000000044433223222333343300000000000",
+            "0000000000003222221233333433300000000000",
+            "0000000000000004322233333433330000000000",
+            "0000000000000006533333334443320000000000",
+            "0000000000000066654444444443222000000000",
+            "0000000000667766665444444443466600000000",
+            "0000000077776766666544444445666555000000",
+            "0000000000666655666654444456555554400000",
+            "0000000006655544666555544465555543400500",
+            "0000000067655544666555544565545434456566",
+            "0000000667655543665556545566554455566666"
+          ]
+          END_PROFILE_FILE
+          if [ -e profile/JetBrains-Mono-OFL.txt ]; then echo "Existing file detected at profile/JetBrains-Mono-OFL.txt. Stopping before commit."; exit 1; fi
+          cat >> profile/JetBrains-Mono-OFL.txt <<'END_PROFILE_FILE'
+          Google Inc.
+
+          This Font Software is licensed under the SIL Open Font License, Version 1.1.
+          This license is copied below, and is also available with a FAQ at:
+          http://scripts.sil.org/OFL
+
+
+          -----------------------------------------------------------
+          SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+          -----------------------------------------------------------
+
+          PREAMBLE
+          The goals of the Open Font License (OFL) are to stimulate worldwide
+          development of collaborative font projects, to support the font creation
+          efforts of academic and linguistic communities, and to provide a free and
+          open framework in which fonts may be shared and improved in partnership
+          with others.
+
+          The OFL allows the licensed fonts to be used, studied, modified and
+          redistributed freely as long as they are not sold by themselves. The
+          fonts, including any derivative works, can be bundled, embedded,
+          redistributed and/or sold with any software provided that any reserved
+          names are not used by derivative works. The fonts and derivatives,
+          however, cannot be released under any other type of license. The
+          requirement for fonts to remain under this license does not apply
+          to any document created using the fonts or their derivatives.
+
+          DEFINITIONS
+          "Font Software" refers to the set of files released by the Copyright
+          Holder(s) under this license and clearly marked as such. This may
+          include source files, build scripts and documentation.
+
+          "Reserved Font Name" refers to any names specified as such after the
+          copyright statement(s).
+
+          "Original Version" refers to the collection of Font Software components as
+          distributed by the Copyright Holder(s).
+
+          "Modified Version" refers to any derivative made by adding to, deleting,
+          or substituting -- in part or in whole -- any of the components of the
+          Original Version, by changing formats or by porting the Font Software to a
+          new environment.
+
+          "Author" refers to any designer, engineer, programmer, technical
+          writer or other person who contributed to the Font Software.
+
+          PERMISSION & CONDITIONS
+          Permission is hereby granted, free of charge, to any person obtaining
+          a copy of the Font Software, to use, study, copy, merge, embed, modify,
+          redistribute, and sell modified and unmodified copies of the Font
+          Software, subject to the following conditions:
+
+          1) Neither the Font Software nor any of its individual components,
+          in Original or Modified Versions, may be sold by itself.
+
+          2) Original or Modified Versions of the Font Software may be bundled,
+          redistributed and/or sold with any software, provided that each copy
+          contains the above copyright notice and this license. These can be
+          included either as stand-alone text files, human-readable headers or
+          in the appropriate machine-readable metadata fields within text or
+          binary files as long as those fields can be easily viewed by the user.
+
+          3) No Modified Version of the Font Software may use the Reserved Font
+          Name(s) unless explicit written permission is granted by the corresponding
+          Copyright Holder. This restriction only applies to the primary font name as
+          presented to the users.
+
+          4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+          Software shall not be used to promote, endorse or advertise any
+          Modified Version, except to acknowledge the contribution(s) of the
+          Copyright Holder(s) and the Author(s) or with their explicit written
+          permission.
+
+          5) The Font Software, modified or unmodified, in part or in whole,
+          must be distributed entirely under this license, and must not be
+          distributed under any other license. The requirement for fonts to
+          remain under this license does not apply to any document created
+          using the Font Software.
+
+          TERMINATION
+          This license becomes null and void if any of the above conditions are
+          not met.
+
+          DISCLAIMER
+          THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+          EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+          MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+          OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+          COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+          INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+          DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+          FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+          OTHER DEALINGS IN THE FONT SOFTWARE.
+          END_PROFILE_FILE
+          if [ -e profile/data.mjs ]; then echo "Existing file detected at profile/data.mjs. Stopping before commit."; exit 1; fi
+          cat >> profile/data.mjs <<'END_PROFILE_FILE'
+          // A deterministic preview fixture. It is never stored in the GitHub cache.
+          export function sample(){
+            let seed=8205;
+            const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+            return {sample:true,stats:{commits:347,prs:26,issues:14,stars:51,repos:12,followers:38},
+              languages:{Python:45,JavaScript:24,HTML:14,CSS:10,Shell:7},
+              days:Array.from({length:365},(_,i)=>[new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),
+                (i>=210&&i<229)||i>358||rand()<.45?1+Math.floor(rand()**2*10):0])};
+          }
+          export function streaks(days){
+            let best=[],current=[],sum=0,last;
+            for(const [date,n] of days) {
+              if(Date.parse(date)-last!==86400000||!n) current=[];
+              if(n) current.push(date);
+              if(current.length>=best.length) best=current;
+              sum+=n;
+              last=Date.parse(date);
+            }
+            return {best,current,sum};
+          }
+          // Largest remainder apportionment keeps every nonempty chart at exactly 100 cells.
+          export function percentages(languages){
+            let rows=Object.entries(languages).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+            const sum=rows.reduce((s,r)=>s+r[1],0);
+            if (!sum) return [];
+            if(rows.length>5) rows=[...rows.slice(0,4),['Other',rows.slice(4).reduce((s,r)=>s+r[1],0)]];
+            const parts=rows.map(([name,n])=>({name,pct:Math.floor(100*n/sum),remainder:(100*n)%sum}));
+            let left=100-parts.reduce((s,r)=>s+r.pct,0);
+            for(const row of [...parts].sort((a,b)=>b.remainder-a.remainder).slice(0,left)) row.pct++;
+            return parts;
+          }
+          END_PROFILE_FILE
+          if [ -e profile/fetch.mjs ]; then echo "Existing file detected at profile/fetch.mjs. Stopping before commit."; exit 1; fi
+          cat >> profile/fetch.mjs <<'END_PROFILE_FILE'
+          import {readFile, mkdir, writeFile, rename} from 'node:fs/promises';
+          const token = process.env.GITHUB_TOKEN;
+          if (!token) {
+            console.log('No GITHUB_TOKEN. Keeping any cached data. Otherwise the preview uses labelled sample data.');
+            process.exit(0);
+          }
+          const {username: login} = JSON.parse(await readFile(new URL('config.json',import.meta.url)));
+          async function query(query, variables) {
+            const response = await fetch('https://api.github.com/graphql', {
+              method:'POST', headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','User-Agent':'profile-cards'},
+              body:JSON.stringify({query, variables}), signal:AbortSignal.timeout(60000)
+            });
+            if (!response.ok) throw Error('GitHub GraphQL HTTP '+response.status);
+            const {data, errors} = await response.json();
+            if(errors?.length) throw Error(errors.map(e=>e.message).join('\n'));
+            return data;
+          }
+          const to = new Date(), from = new Date(to);
+          from.setUTCHours(0,0,0,0);
+          from.setUTCDate(from.getUTCDate()-364);
+          const {user} = await query(`query($login:String!, $from:DateTime!, $to:DateTime!) {
+            user(login:$login) {
+              followers { totalCount }
+              contributionsCollection(from:$from,to:$to) {
+                totalCommitContributions totalPullRequestContributions totalIssueContributions
+                contributionCalendar { weeks { contributionDays { date contributionCount } } }
+              }
+            }
+          }`, {login,from,to});
+          if (!user) throw Error('Unknown GitHub login');
+          const c = user.contributionsCollection;
+          const days = c.contributionCalendar.weeks.flatMap(w=>w.contributionDays)
+            .filter(d=>d.date>=from.toISOString().slice(0,10)&&d.date<=to.toISOString().slice(0,10))
+            .map(d=>[d.date,d.contributionCount]);
+          if(!days.length) throw Error(' empty calendar');
+          const stats={commits:c.totalCommitContributions, prs:c.totalPullRequestContributions,
+            issues:c.totalIssueContributions,stars:0,repos:0,followers:user.followers.totalCount};
+          const languages=Object.create(null);
+          const fields='edges { size node { name } } pageInfo { hasNextPage endCursor }';
+          let after=null;
+          do {
+            const {user:{repositories:page}}=await query(`query($login:String!, $after:String) {
+              user(login:$login) {
+                repositories(first:50,after:$after,privacy:PUBLIC,ownerAffiliations:[OWNER],orderBy:{field:NAME,direction:ASC}) {
+                  nodes { id stargazerCount languages(first:50) { ${fields} } }
+                  pageInfo { hasNextPage endCursor }
+                }
+              }
+            }`,{login,after});
+            for(const repo of page.nodes) {
+              stats.repos++;
+              stats.stars+=repo.stargazerCount;
+              let lang=repo.languages;
+              for (;;) {
+                for(const {node,size} of lang.edges) languages[node.name]=(languages[node.name]||0)+size;
+                if(!lang.pageInfo.hasNextPage) break;
+                const {node}=await query(`query($id:ID!, $after:String!) {
+                  node(id:$id) { ... on Repository { languages(first:50,after:$after) { ${fields} } } }
+                }`,{id:repo.id,after:lang.pageInfo.endCursor});
+                lang=node.languages;
+              }
+            }
+            after=page.pageInfo.hasNextPage?page.pageInfo.endCursor:null;
+          } while(after);
+          const dir = new URL('data/',import.meta.url);
+          await mkdir(dir,{recursive:true});
+          await writeFile(new URL('pending.json',dir),JSON.stringify({login,days,stats,languages},null,2));
+          await rename(new URL('pending.json',dir),new URL('github.json',dir));
+          console.log('Fetched '+days.length+' calendar days for '+login);
+          END_PROFILE_FILE
+          if [ -e profile/render.mjs ]; then echo "Existing file detected at profile/render.mjs. Stopping before commit."; exit 1; fi
+          cat >> profile/render.mjs <<'END_PROFILE_FILE'
+          import {readFile,writeFile,mkdir} from 'node:fs/promises';
+          import {createHash} from 'node:crypto';
+          import sharp from 'sharp';
+          import * as icons from 'simple-icons';
+          import subsetFont from 'subset-font';
+          import {sample,streaks,percentages} from './data.mjs';
+
+          const local=path=>new URL(path,import.meta.url);
+          const json=async path=>JSON.parse(await readFile(local(path),'utf8'));
+          const cfg=await json('config.json');
+          const optional=err=>{if(err.code!=='ENOENT')throw err;};
+          let data=await json('data/github.json').catch(optional);
+          if(!data||data.login!==cfg.username) data=sample();
+          const photo=await readFile(local(cfg.photo.file)).catch(optional);
+          async function portrait(){
+            if(!photo) return json('portrait.json');
+            let img=sharp(photo).rotate().flatten({background:'white'});
+            if(cfg.photo.crop) img=img.extract(cfg.photo.crop);
+            const pixels=await img.resize(40,40,{fit:'cover'}).greyscale().raw().toBuffer();
+            return Array.from({length:40},(_,y)=>Array.from(pixels.subarray(y*40,y*40+40),v=>
+              v>=cfg.photo.background?0:Math.min(7,1+Math.floor(7*v/cfg.photo.background))).join(''));
+          }
+          const face=await portrait();
+          const font=await readFile(local('../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2'));
+          const fonts=new Map();
+          const themes={
+            dark:{bg:'#140A0B',line:'#2E1A1C',text:'#FBF3EC',sub:'#A98F8B',
+              q:['#24100F','#5A0D12','#9A1218','#E1141A','#FF5A5E'],
+              portrait:['#24100F','#540e14','#851218','#b91a22','#ec363e','#ff6565','#ff9a8c','#ffd6c2'],
+              langs:['#ff565b','#ff9c86','#be2732','#f6cbb7','#82303b']},
+            light:{bg:'#FBF3EC',line:'#EAD3CC',text:'#1E0B0C',sub:'#7A5E5A',
+              q:['#F1E2DD','#F7C6BF','#F08A80','#E1141A','#9A0B10'],
+              portrait:['#F1E2DD','#50080c','#790d11','#ab1016','#d82e33','#f56b65','#ff9783','#ffc5b3'],
+              langs:['#e1141a','#f58272','#94141b','#e9b395','#67252d']}
+          };
+          const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+          const times=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+          const round=v=>Math.round(v*100)/100;
+          const group=(body,delay=0,fx='pop')=>`<g class="${fx}" style="animation-delay:${round(delay)}s">${body}</g>`;
+          const rect=(x,y,w,h,fill,r=3,stroke='none')=>`<rect x="${round(x)}" y="${round(y)}" width="${round(w)}" height="${round(h)}" rx="${r}" fill="${fill}" stroke="${stroke}"/>`;
+          const sq=(x,y,s,c,r=3)=>rect(x,y,s,s,c,r);
+          const line=(x,y,w,h,c)=>rect(x,y,w,h,c,0);
+          const path=(d,c,width=2)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+          let t,q,theme,chars,red;
+          function txt(x,y,str,size=24,c=t.text,anchor='start',max=1300){
+            chars+=str;
+            return `<text x="${x}" y="${y}" font-size="${round(Math.min(size,max/(.605*str.length)))}" fill="${c}" text-anchor="${anchor}">${esc(str)}</text>`;
+          }
+          const fallback={
+            pulse:'M2 12h5l3-8 4 16 3-8h5',
+            windows:'M2 5l20-3v20L2 19zM2 12h20M11 4v16',
+            shell:'M5 3h17l-3 18H2zM8 8l5 4-6 4M13 16h3',
+            mail:'M2 5h20v14H2zM2 6l10 8L22 6',
+            pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+            arrow:'M5 19L19 5M6 5h13v13',
+            user:'M5 21v-2a7 6 0 0 1 14 0v2M16 6a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+            code:'M7 7l-5 5 5 5M17 7l5 5-5 5M14 3l-4 18'
+          };
+          function icon(key,x,y,size,color){
+            const item=icons['si'+key];
+            return `<g transform="translate(${x} ${y}) scale(${size/24})">`+(item?`<path fill="${color}" d="${item.path}"/>`:path(fallback[key]||fallback.code,color,1.8))+'</g>';
+          }
+          const patterns={
+            log:['10001','10001','11111','10000','10000'],stack:['11011','11011','00000','11011','11011'],
+            stats:['00001','00101','00101','10101','10101'],langs:['11111','11101','11100','10000','10111'],
+            year:['00100','01110','11111','11111','01110'],project:['11000','11111','10001','10001','11111'],
+            pulse:['000000000','000100000','000100000','000100100','110010101','001010010','000010000','000010000','000000000'],
+            shield:['000010000','001111100','110000011','100010001','100111001','010010010','010000010','001000100','000111000'],
+            mail:['000000000','111111111','110000011','101000101','100101001','100010001','100000001','111111111','000000000'],
+            lock:['000111000','001000100','001000100','011111110','011101110','011101110','011111110','011111110','000000000']
+          };
+          function mosaic(key,x,y,step,bg=false){
+            const rows=patterns[key]||patterns.project;
+            return rows.map((row,j)=>[...row].map((v,i)=>v==='1'?group(sq(x+step*i,y+step*j,step-1.5,(i+j)%4===0?q[3]:red,1.3),(i+j)*.05):bg?sq(x+step*i,y+step*j,step-1.5,q[0],1.3):'').join('')).join('');
+          }
+          function heading(key,title,width=1280,info=''){
+            return mosaic(key,34,34,6)+group(txt(82,59,title,30),.08,'fade')+
+              (info?group(txt(width-34,57,info,20,t.sub,'end'),.2,'fade'):'');
+          }
+          function style(embedded){
+            return `@font-face{font-family:JB;src:url(data:font/woff2;base64,${embedded}) format("woff2")}
+          text{font-family:JB,monospace;font-variant-ligatures:none}
+          @keyframes pop{0%,100%{opacity:0;transform:scale(.4)}3%{opacity:1;transform:scale(1.06)}5%,80%{opacity:1;transform:scale(1)}87%{opacity:0;transform:scale(.4)}}
+          @keyframes fade{0%,86%,100%{opacity:0}4%,80%{opacity:1}}
+          @keyframes drop{0%{opacity:0;transform:translateY(-50px)}3%,80%{opacity:1;transform:translateY(0)}86%,100%{opacity:0;transform:translateY(6px)}}
+          @keyframes flip{0%,88%,100%{opacity:0;transform:scaleX(0)}5%,80%{opacity:1;transform:scaleX(1)}}
+          @keyframes draw{0%,87%,100%{transform:scaleY(0)}4%,80%{transform:scaleY(1)}}
+          @keyframes noise{0%,6%,100%{opacity:.85}12%,89%{opacity:0}}
+          @keyframes glint{0%,16%,26%,100%{opacity:0}21%{opacity:.85}}
+          @keyframes light{0%,80%,100%{opacity:0}1%,77%{opacity:1}}
+          .noise,.glint{opacity:0}
+          @media (prefers-reduced-motion:no-preference){
+          .pop,.fade,.flip,.draw,.drop,.noise,.glint,.light{transform-box:fill-box;transform-origin:center;animation:pop 12s ease-in-out infinite backwards}
+          .fade{animation-name:fade}.flip{animation-name:flip}.draw{animation-name:draw;transform-origin:top}.drop{animation-name:drop}.noise{animation-name:noise}.glint{animation-name:glint}.light{animation-name:light}
+          }
+          @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+          `;
+          }
+          const manifest=[];
+          async function card(id,width,height,alt,draw,href=''){
+            chars='';
+            const body=draw();
+            const glyphs=[...new Set(chars)].sort().join('');
+            if(!fonts.has(glyphs)) fonts.set(glyphs,(await subsetFont(font,glyphs,{targetFormat:'woff2'})).toString('base64'));
+            const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img"><title>${esc(alt)}</title><style>${style(fonts.get(glyphs))}</style><rect x="1" y="1" width="${width-2}" height="${height-2}" rx="25" fill="${t.bg}" stroke="${t.line}" stroke-width="2"/>${body}</svg>`;
+            await writeFile(local(`cards/${id}-${theme}.svg`),svg);
+            if(theme==='dark')manifest.push({id,alt,href});
+          }
+          // Each letter is seven 5-bit rows.
+          const alphabet={
+           A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[15,16,16,16,16,16,15],
+           D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],
+           G:[15,16,16,23,17,17,15],H:[17,17,17,31,17,17,17],I:[31,4,4,4,4,4,31],
+           J:[7,2,2,2,2,18,12],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],
+           M:[17,27,21,21,17,17,17],N:[17,25,25,21,19,19,17],O:[14,17,17,17,17,17,14],
+           P:[30,17,17,30,16,16,16],Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],
+           S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],U:[17,17,17,17,17,17,14],
+           V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,21,10],X:[17,17,10,4,10,17,17],
+           Y:[17,17,10,4,4,4,4],Z:[31,1,2,4,8,16,31]
+          };
+          function header(){
+            let out='',pixels='',sparkle='',noise='';
+            // Group pixels in diagonals to avoid running 1,600 animation timelines.
+            for(let n=0;n<=78;n++){
+              let band='';
+              for(let i=0;i<40;i++){
+                const j=n-i;
+                if(j<0||j>=40)continue;
+                band+=sq(32+i*9,31+j*9,7.85,t.portrait[+face[j][i]],1.55);
+              }
+              out+=group(band,n*.017,'fade');
+            }
+            const name=cfg.name.toUpperCase();
+            if(!/^[A-Z]{1,8}$/.test(name))throw Error('Use 1 to 8 letters for name');
+            const cols=name.length*6-1,step=Math.min(22,811/cols),start=435;
+            let seed=811;
+            for(let i=0;i<cols;i++){
+              let lit='',random='';
+              for(let j=0;j<7;j++){
+                const x=start+i*step,y=174+(j-3.5)*step;
+                out+=sq(x,y,step-3,q[0],3.5);
+                const tone=(seed=seed*16807%2147483647)%10;
+                if(tone>4)random+=sq(x,y,step-3,q[tone>8?3:tone>6?2:1],3.5);
+                if(i%6<5 && alphabet[name[Math.floor(i/6)]][j]&(16>>(i%6))){
+                  lit+=sq(x,y,step-3,j<4?red:q[3],3.5);
+                }
+              }
+              const offset=1.25*i/cols;
+              noise+=group(random,offset,'noise');
+              pixels+=group(lit,.8+offset);
+              sparkle+=group(lit.replaceAll(red,t.text).replaceAll(q[3],t.text),offset,'glint');
+            }
+            return out+`<g opacity="1"><g class="noiseBase">${noise}</g>${pixels}${sparkle}</g>`+
+              group(icon('Github',435,40,30,t.sub)+txt(480,64,'@'+cfg.username,24,t.sub)+times(4,i=>sq(1159+23*i,47,16,q[i+1])),.1,'fade')+
+              group(txt(435,313,cfg.role,36,t.text,'start',805),1.15,'fade')+
+              group(icon('user',435,347,25,red)+txt(475,368,cfg.fullName,24,t.sub)+icon('pin',808,347,25,red)+txt(848,368,cfg.location,24,t.sub),1.4,'fade');
+          }
+          function about(){
+            let out=heading('log','git log --graph',1280,'about me')+line(34,85,1212,1,t.line);
+            cfg.about.forEach(([msg,date],i)=>{
+              const y=131+i*56,delay=.22+.36*i;
+              const hash=createHash('sha256').update(msg).digest('hex').slice(0,7);
+              if(i)out+=group(rect(48,y-64,4,56,q[2],1),delay-.34,'draw');
+              out+=group(sq(41,y-17,18,i?q[2]:red,4)+txt(84,y,hash,24,red)+
+                (!i?txt(222,y,'(HEAD -> main)',23,red):'')+
+                txt(i?222:440,y,msg,24,t.text,'start',i?850:634)+txt(1242,y,date,22,t.sub,'end'),delay,'fade');
+            });
+            return out;
+          }
+          function stack(){
+            return heading('stack','Toolbox')+cfg.stack.map(([name,key],i)=>{
+              const x=34+153*(i%8),y=93+151*Math.floor(i/8);
+              return group(rect(x,y,140,138,q[0],15,t.line)+icon(key,x+44,y+23,52,i%3===0?red:t.text)+
+                txt(x+70,y+112,name,20,t.text,'middle',128),i*.088,'flip');
+            }).join('');
+          }
+          const sampleTag=data.sample?'Sample data':'';
+          const metrics=['commits','prs','issues','stars','repos'];
+          const labels=['Commits','PRs','Issues','Stars','Repos'];
+          const compact=n=>new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(n);
+          function stats(){
+            const vals=metrics.map(k=>data.stats[k]),max=Math.max(1,...vals);
+            let out=heading('stats','GitHub stats',630,sampleTag||data.stats.followers+' followers');
+            vals.forEach((v,i)=>{
+              const x=88+i*114,rows=Math.ceil(Math.log1p(v)/Math.log1p(max)*10);
+              for(let j=0;j<rows;j++)
+                out+=times(4,k=>group(sq(x-36+19*k,306-j*19,16,q[1+Math.floor(j*3/Math.max(1,rows-1))]),.18*i+.075*j+.022*k,'drop'));
+              out+=group(txt(x,305-rows*19,compact(v),30,t.text,'middle',108)+txt(x,359,labels[i],21,t.sub,'middle'),.22+i*.18+.066*rows,'fade');
+            });
+            return out+txt(315,402,'365d activity  /  stars & repos now',18,t.sub,'middle');
+          }
+          const languages=percentages(data.languages);
+          function languageChart(){
+            let out=heading('langs','Languages',630,sampleTag);
+            const cells=languages.flatMap(({pct},i)=>Array(pct).fill(i));
+            out+=times(100,i=>group(sq(37+27*(i%10),99+27*Math.floor(i/10),23,t.langs[cells[i]]||q[0],4),.018*i));
+            if(!languages.length) out+=txt(350,231,'No code yet',24,t.sub);
+            languages.forEach(({name,pct},i)=>{
+              const y=141+46*i+(5-languages.length)*23;
+              out+=group(sq(339,y-17,17,t.langs[i])+txt(369,y,name,22,t.text,'start',159)+
+                txt(594,y,pct?pct+'%':'<1%',22,t.sub,'end'),.3+i*.22,'fade');
+            });
+            return out+txt(315,402,'1 square = 1% of code by bytes',18,t.sub,'middle');
+          }
+          const {days}=data,{best,current,sum}=streaks(days);
+          function date(str,year=false){
+            return new Date(str).toLocaleDateString('en-US',{month:'short',day:'numeric',year:year?'numeric':undefined,timeZone:'UTC'});
+          }
+          function span(run){
+            return !run.length?'No active days':run.length===1?date(run[0],true):date(run[0])+' - '+date(run.at(-1));
+          }
+          function calendar(){
+            const start=new Date(days[0][0]).getUTCDay(), ncols=Math.ceil((days.length+start)/7);
+            const step=835/ncols;
+            let out=heading('year','Contributions',1280,sampleTag||date(days[0][0],true)+' - '+date(days.at(-1)[0],true));
+            let lastMonth=-4;
+            const peak=Math.max(1,...days.map(d=>d[1]));
+            days.forEach(([iso,n],i)=>{
+              const col=Math.floor((i+start)/7),row=(i+start)%7,x=89+col*step,y=145+row*step;
+              if(iso.endsWith('-01')&&col>lastMonth+2&&col<=ncols-2){
+                out+=txt(round(x),124,new Date(iso).toLocaleDateString('en-US',{timeZone:'UTC',month:'short'}),17,t.sub);
+                lastMonth=col;
+              }
+              const shade=n?Math.min(4,Math.ceil(4*Math.sqrt(n/peak))):0;
+              out+=group(sq(x,y,step-2.9,q[shade],2.7),.017*col+.033*row);
+              const idx=best.indexOf(iso);
+              if(idx>=0)out+=group(rect(x,y,step-2.9,step-2.9,red,2.7,t.text),1.18+1.16*idx/best.length,'light');
+            });
+            ['Mon','Wed','Fri'].forEach((s,i)=>out+=txt(34,round(157+(1+2*i)*step),s,17,t.sub));
+            out+=rect(36,295,15,15,red,3,t.text)+txt(64,309,'Longest streak',19,t.sub)+txt(687,309,'Less',18,t.sub)+
+              times(5,i=>sq(743+i*23,294,17,q[i]))+txt(868,309,'More',18,t.sub);
+            out+=line(954,91,1,233,t.line);
+            [[sum,'total',date(days[0][0],true)+' - '+date(days.at(-1)[0],true)],[current.length,'current',span(current)],[best.length,'longest',span(best)]].forEach(([v,key,when],i)=>{
+              const y=123+i*82;
+              out+=group(txt(986,y,compact(v)+(i?'d':''),32,i===2?red:t.text,'start',106)+txt(1244,y,key,20,t.sub,'end')+
+                txt(986,y+29,when,18,t.sub,'start',258),.4+i*.35,'fade');
+            });
+            return out;
+          }
+          function wrap(text,n){
+            const rows=[''];
+            for(const word of text.split(/\s+/)){
+              if((rows.at(-1)+' '+word).trim().length>n&&rows.at(-1))rows.push('');
+              rows[rows.length-1]=(rows.at(-1)+' '+word).trim();
+            }
+            return rows;
+          }
+          function project(p){
+            const colors={Python:'#438cca',JavaScript:'#ebc84d',HTML:'#f0643c',CSS:'#ad79e4'};
+            let out=mosaic(p.icon,34,30,8,true)+group(txt(126,73,p.name,29,t.text,'start',427)+icon('arrow',562,43,35,red),.17,'fade');
+            const rows=wrap(p.description,40);
+            if(rows.length>3)throw Error('Shorten project description for '+p.name);
+            rows.forEach((s,i)=>out+=group(txt(34,144+i*31,s,23,t.sub,'start',563),.36+i*.13,'fade'));
+            out+=group(`<circle cx="44" cy="247" r="8" fill="${colors[p.language]||red}"/>`+txt(64,255,p.language,21),.75,'fade');
+            let right=597;
+            [...p.tags].reverse().forEach((tag,i)=>{
+              const w=tag.length*11.6+27;right-=w;
+              out+=group(rect(right,228,w,38,q[0],8,t.line)+txt(round(right+w/2),254,tag,19,t.text,'middle'),.88+.13*i);
+              right-=11;
+            });
+            return out;
+          }
+          function footer(){
+            return group(txt(36,59,'$',27,red)+txt(70,59,'git push origin main',27),0,'fade')+
+              times(61,i=>group(sq(36+i*19.9,87,15.5,q[i<12?2:i<38?3:4]),.028*i))+
+              group(txt(1243,59,'Everything up-to-date',24,t.sub,'end'),1.86,'fade');
+          }
+          await mkdir(local('cards/'),{recursive:true});
+          for(theme of ['dark','light']){
+            t=themes[theme]; q=t.q;red=theme==='dark'?q[4]:q[3];
+            const prefix=sampleTag?sampleTag+' - ':'';
+            await card('header',1280,420,[cfg.fullName,cfg.role,cfg.location].join(' | '),header);
+            await card('about',1280,112+56*cfg.about.length,'About: '+cfg.about.map(a=>a.join(' - ')).join('. '),about);
+            await card('stack',1280,114+151*Math.ceil(cfg.stack.length/8),'Tools: '+cfg.stack.map(a=>a[0]).join(', '),stack);
+            await card('stats',630,432,prefix+metrics.map((k,i)=>labels[i]+': '+data.stats[k]).join(', '),stats);
+            await card('languages',630,432,prefix+'Languages: '+languages.map(r=>r.name+' '+r.pct+'%').join(', '),languageChart);
+            await card('streak',1280,361,prefix+sum+' contributions. Current streak: '+current.length+' days. Longest: '+best.length+' days.',calendar);
+            await card('projects',1280,96,'Selected projects',()=>heading('project','Selected projects',1280,'github.com/'+cfg.username));
+            for(const [i,p] of cfg.projects.entries())await card('project-'+(i+1),630,298,p.name+' - '+p.description,()=>project(p),p.url);
+            const w=Math.floor(1230/cfg.links.length);
+            for(const [i,[label,key,url]] of cfg.links.entries()){
+              await card('link-'+(i+1),w,101,label,()=>{
+                const x=Math.round(w/2-label.length*7.8-27);
+                return group(icon(key,x,31,39,red)+txt(x+55,60,label,26),.18*i,'flip');
+              },url);
+            }
+            await card('footer',1280,137,'git push origin main - Everything up-to-date',footer);
+          }
+          function picture({id,alt,href}){
+            const width=id.startsWith('link-')?(cfg.links.length===4?23:Math.floor(97/cfg.links.length)):['stats','languages'].includes(id)||id.startsWith('project-')?49:100;
+            const src='profile/cards/'+id;
+            const image=`<picture><source media="(prefers-color-scheme: dark)" srcset="./${src}-dark.svg"><img width="${width}%" alt="${esc(alt)}" src="./${src}-light.svg"></picture>`;
+            if(!href)return image;
+            if(!/^(https:\/\/|mailto:)/.test(href))throw Error('Use an HTTPS or mailto link.');
+            return `<a href="${esc(href)}">${image}</a>`;
+          }
+          const rows=[[0],[1],[2],[3,4],[5],[6],[7,8],[9,10],cfg.links.map((_,i)=>11+i),[manifest.length-1]];
+          const readme=rows.map(row=>'<p align="center">\n'+row.map(i=>picture(manifest[i])).join('\n')+'\n</p>').join('\n\n')+'\n';
+          await writeFile(local('../README.md'),readme);
+          console.log('Rendered '+manifest.length*2+' SVGs and README.md. '+(sampleTag||'GitHub data'));
+          END_PROFILE_FILE
+          if [ -e profile/test.mjs ]; then echo "Existing file detected at profile/test.mjs. Stopping before commit."; exit 1; fi
+          cat >> profile/test.mjs <<'END_PROFILE_FILE'
+          import {test} from 'node:test';
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {SaxesParser} from 'saxes';
+          import {streaks,percentages,sample} from './data.mjs';
+
+          test('streaks cross months, stop on gaps, and include today only if active',()=>{
+            const {best,current,sum}=streaks([['2025-12-31',2],['2026-01-01',1],['2026-01-02',0],['2026-01-04',3]]);
+            assert.equal(best.length,2);assert.equal(current.length,1);assert.equal(sum,6);
+            assert.equal(streaks([['2026-01-01',0]]).best.length,0);
+            assert.equal(streaks([['2026-01-01',3],['2026-01-02',0]]).current.length,0);
+            assert.equal(streaks(sample().days.map(([d])=>[d,1])).best.length,365);
+          });
+          test('language apportionment',()=>{
+            for(const lang of [{a:1,b:1,c:1},{a:2000,b:1,c:9,d:5,e:2,f:4},sample().languages]){
+              const result=percentages(lang);
+              assert.equal(result.reduce((s,v)=>s+v.pct,0),100);
+              assert.ok(result.length<=5);
+            }
+            assert.deepEqual(percentages({}),[]);
+          });
+          test('all README images have two self-contained, valid SVGs with motion fallback',()=>{
+            const md=readFileSync('README.md','utf8');
+            const pictures=[...md.matchAll(/<picture>(.*?)<\/picture>/g)];
+            assert.ok(pictures.length>=12);
+            for(const [,html] of pictures){
+              assert.match(html,/alt="[^"]+"/);
+              const files=[...html.matchAll(/(?:src|srcset)="([^"]+)"/g)];
+              assert.equal(files.length,2);
+              for(const [,filename] of files){
+                const svg=readFileSync(filename,'utf8');
+                new SaxesParser({xmlns:true}).write(svg).close();
+                assert.match(svg,/prefers-reduced-motion:reduce/);
+                assert.match(svg,/data:font\/woff2;base64,d09GMg/);
+                assert.doesNotMatch(svg.replace(/base64,[^)]*/g,''),/<script|<image|onload=|:hover|NaN|undefined|url\(http/i);
+              }
+            }
+          });
+          END_PROFILE_FILE
+          if [ -e profile/preview.mjs ]; then echo "Existing file detected at profile/preview.mjs. Stopping before commit."; exit 1; fi
+          cat >> profile/preview.mjs <<'END_PROFILE_FILE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const read=path=>readFileSync(path,'utf8');
+          const installer=process.argv[2]?read(process.argv[2]):'';
+          const {username}=JSON.parse(read('profile/config.json'));
+          const github='https://github.com/'+username+'/'+username;
+          const url=github+'/new/main?filename=.github%2Fworkflows%2Fprofile-cards.yml';
+          const content=read('README.md').replace(/<picture><source [^>]+><img (.*?) src="\.\/profile\/cards\/(.+?)-light.svg"><\/picture>/g,(_,attrs,id)=>{
+            const card=mode=>readFileSync('profile/cards/'+id+'-'+mode+'.svg').toString('base64');
+            return `<img ${attrs} data-dark="${card('dark')}" data-light="${card('light')}">`;
+          });
+          const setup=installer?`<details><summary>Install on GitHub</summary>
+          <section><h2>Set up daily updates</h2>
+          <p>One workflow builds the cards and replaces the README on main after a successful run. The previous version stays in Git history.</p>
+          <ol><li><button id="copy">Copy workflow</button> <span id="feedback" role="status"></span></li>
+          <li><a target="_blank" rel="noopener" href="${url}">Open the GitHub file editor</a> and check the path is <code>.github/workflows/profile-cards.yml</code>.</li>
+          <li>Paste the workflow and choose <b>Commit changes</b>. Check <a target="_blank" rel="noopener" href="${github}/actions">Actions</a> for the first run.</li></ol>
+          <label for="workflow">Review or copy manually</label><textarea id="workflow" spellcheck="false" readonly>${installer.replaceAll('&','&amp;').replaceAll('<','&lt;')}</textarea>
+          </section></details>`:'';
+          const html=`<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>${username} · Profile preview</title>
+          <style>
+          *{box-sizing:border-box}body{--bg:#0d1117;--text:#e6edf3;--muted:#9ba6b1;--line:#30363d;--active:#ff7377;margin:0 auto;padding:0 14px 30px;max-width:924px;color:var(--text);background:var(--bg);font:14px/1.6 system-ui,sans-serif}
+          body.light{--bg:white;--text:#1f2328;--muted:#59636e;--line:#d1d9e0;--active:#b81820}
+          header,nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}header{margin:20px 0 16px;justify-content:space-between}strong{font:600 14px monospace}
+          button,summary{cursor:pointer;font:600 13px system-ui;background:transparent;color:var(--muted);padding:8px 12px;border:1px solid var(--line);border-radius:8px}
+          button[aria-pressed=true],summary,#copy{color:var(--active);border-color:currentColor}summary{list-style:none}
+          details[open] summary{border-style:dashed}section{padding:10px 22px 20px;background:var(--bg);border:1px solid var(--line);border-radius:15px;max-width:896px;margin-bottom:12px}
+          a{color:var(--active)}li{margin:10px 0}textarea{width:100%;height:125px;color:inherit;background:inherit;border:1px solid var(--line);padding:10px}
+          main{border:1px solid var(--line);border-radius:8px;padding:clamp(6px,2.7vw,24px)}
+          main p{margin:0 0 14px;line-height:0;font-size:0;display:flex;align-items:center;justify-content:space-between;gap:1%}main p:last-child{margin:0}
+          main a{display:contents}img{height:auto;display:block;max-width:100%}main a:focus-visible img{outline:2px solid var(--active)}
+          @media(max-width:650px){header{margin:10px 0}button,summary{padding:7px;font-size:12px}main p{margin-bottom:7px}body{padding:0 5px 10px}}
+          </style>
+          <header><strong>${username} / README.md</strong>
+          <nav><button id="dark" aria-pressed="true">Dark</button><button id="light" aria-pressed="false">Light</button><button id="still" aria-pressed="false">Still</button><div id="setup"></div></nav></header>
+          ${setup}
+          <main>${content}</main>
+          <script>
+          const el=id=>document.getElementById(id);
+          let mode='dark',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+          function show(){
+           document.body.className=mode;
+           for(const k of ['dark','light','still'])el(k).setAttribute('aria-pressed',k==='still'?still:k===mode);
+           for(const img of document.images){
+            let data=img.dataset[mode];
+            if(still)data=btoa(atob(data).replace('</style>','*{animation:none!important}</style>'));
+            img.src='data:image/svg+xml;base64,'+data;
+           }
+          }
+          el('dark').onclick=()=>{mode='dark';show()};
+          el('light').onclick=()=>{mode='light';show()};
+          el('still').onclick=()=>{still=!still;show()};
+          if(el('copy')){
+           const details=document.querySelector('details');
+           el('setup').appendChild(details);
+           const section=details.querySelector('section');
+           document.querySelector('header').after(section);section.hidden=true;
+           details.ontoggle=()=>section.hidden=!details.open;
+           el('copy').onclick=async()=>{
+             const field=el('workflow');
+             try{await navigator.clipboard.writeText(field.value);el('feedback').textContent='Copied';}
+             catch(e){field.focus();field.select();el('feedback').textContent=document.execCommand('copy')?'Copied':'Press Ctrl+C or Cmd+C to copy.'}
+           };
+          }
+          show();
+          </script></html>`;
+          writeFileSync('preview.html',html);
+          console.log('Open preview.html in your browser.');
+          END_PROFILE_FILE
+      - run: npm ci --no-audit --no-fund
+      - run: npm run fetch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm run render
+      - run: npm test
+      - name: Save changed cards
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- README.md profile/cards package.json package-lock.json .gitignore profile/config.json profile/portrait.json profile/JetBrains-Mono-OFL.txt profile/data.mjs profile/fetch.mjs profile/render.mjs profile/test.mjs profile/preview.mjs
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh profile cards"
+            git push
+          fi
