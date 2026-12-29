@@ -27,16 +27,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Set up the profile generator on first run
+      - name: Install or update the blue profile cards
         run: |
           set -eu
-          if [ -f profile/config.json ]; then
-            echo "Using the existing profile configuration."
-            exit 0
-          fi
           mkdir -p profile
-          if [ -e package.json ]; then echo "Existing file detected at package.json. Stopping before commit."; exit 1; fi
-          cat >> package.json <<'END_PROFILE_FILE'
+          upgrade=false
+          if [ -f profile/render.mjs ]; then
+            current=$(sha256sum profile/render.mjs | cut -d ' ' -f1)
+            if [ "$current" != "71d8a27e15c09ac6d392337e0ff3b538853e773e674dd5e5b462139a3a9bb7da" ]; then
+              echo "Using the installed renderer and profile settings."
+              exit 0
+            fi
+            upgrade=true
+          fi
+          if [ ! -f package.json ]; then
+            cat > package.json <<'END_PROFILE_FILE'
           {
             "name": "ibrahim-square-profile",
             "private": true,
@@ -60,8 +65,9 @@ jobs:
             }
           }
           END_PROFILE_FILE
-          if [ -e package-lock.json ]; then echo "Existing file detected at package-lock.json. Stopping before commit."; exit 1; fi
-          cat >> package-lock.json <<'END_PROFILE_FILE'
+          fi
+          if [ ! -f package-lock.json ]; then
+            cat > package-lock.json <<'END_PROFILE_FILE'
           {
             "name": "ibrahim-square-profile",
             "version": "1.0.0",
@@ -821,20 +827,30 @@ jobs:
             }
           }
           END_PROFILE_FILE
-          printf '\n' >> .gitignore
-          cat >> .gitignore <<'END_PROFILE_FILE'
+          fi
+          if [ ! -f .gitignore ]; then
+            cat > .gitignore <<'END_PROFILE_FILE'
           node_modules/
           profile/data/
           preview.html
           END_PROFILE_FILE
-          if [ -e profile/config.json ]; then echo "Existing file detected at profile/config.json. Stopping before commit."; exit 1; fi
-          cat >> profile/config.json <<'END_PROFILE_FILE'
+          fi
+          if [ -f profile/config.json ]; then
+            node --input-type=module <<'LOCATION'
+          import fs from 'node:fs';
+          const file='profile/config.json';
+          const settings=JSON.parse(fs.readFileSync(file,'utf8'));
+          settings.location="Kokan";
+          fs.writeFileSync(file,JSON.stringify(settings,null,2)+'\n');
+          LOCATION
+          else
+            cat > profile/config.json <<'END_PROFILE_FILE'
           {
             "username": "IbrahimParkar30",
             "name": "Ibrahim",
             "fullName": "Ibrahim Parkar",
             "role": "Security operations & automation",
-            "location": "Khed, India",
+            "location": "Kokan",
             "photo": { "file": "avatar.jpg", "crop": null, "background": 241 },
             "about": [
               ["Test alert triage in my Splunk lab", "Dec 2026"],
@@ -861,8 +877,9 @@ jobs:
             ]
           }
           END_PROFILE_FILE
-          if [ -e profile/portrait.json ]; then echo "Existing file detected at profile/portrait.json. Stopping before commit."; exit 1; fi
-          cat >> profile/portrait.json <<'END_PROFILE_FILE'
+          fi
+          if [ ! -f profile/portrait.json ]; then
+            cat > profile/portrait.json <<'END_PROFILE_FILE'
           [
             "0000000000000000000000000000000000000000",
             "0000000000001233303000000000000000000000",
@@ -906,8 +923,9 @@ jobs:
             "0000000667655543665556545566554455566666"
           ]
           END_PROFILE_FILE
-          if [ -e profile/JetBrains-Mono-OFL.txt ]; then echo "Existing file detected at profile/JetBrains-Mono-OFL.txt. Stopping before commit."; exit 1; fi
-          cat >> profile/JetBrains-Mono-OFL.txt <<'END_PROFILE_FILE'
+          fi
+          if [ ! -f profile/JetBrains-Mono-OFL.txt ]; then
+            cat > profile/JetBrains-Mono-OFL.txt <<'END_PROFILE_FILE'
           Google Inc.
 
           This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -1002,8 +1020,9 @@ jobs:
           FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
           OTHER DEALINGS IN THE FONT SOFTWARE.
           END_PROFILE_FILE
-          if [ -e profile/data.mjs ]; then echo "Existing file detected at profile/data.mjs. Stopping before commit."; exit 1; fi
-          cat >> profile/data.mjs <<'END_PROFILE_FILE'
+          fi
+          if [ ! -f profile/data.mjs ]; then
+            cat > profile/data.mjs <<'END_PROFILE_FILE'
           // A deterministic preview fixture. It is never stored in the GitHub cache.
           export function sample(){
             let seed=8205;
@@ -1036,8 +1055,9 @@ jobs:
             return parts;
           }
           END_PROFILE_FILE
-          if [ -e profile/fetch.mjs ]; then echo "Existing file detected at profile/fetch.mjs. Stopping before commit."; exit 1; fi
-          cat >> profile/fetch.mjs <<'END_PROFILE_FILE'
+          fi
+          if [ ! -f profile/fetch.mjs ]; then
+            cat > profile/fetch.mjs <<'END_PROFILE_FILE'
           import {readFile, mkdir, writeFile, rename} from 'node:fs/promises';
           const token = process.env.GITHUB_TOKEN;
           if (!token) {
@@ -1108,8 +1128,9 @@ jobs:
           await rename(new URL('pending.json',dir),new URL('github.json',dir));
           console.log('Fetched '+days.length+' calendar days for '+login);
           END_PROFILE_FILE
-          if [ -e profile/render.mjs ]; then echo "Existing file detected at profile/render.mjs. Stopping before commit."; exit 1; fi
-          cat >> profile/render.mjs <<'END_PROFILE_FILE'
+          fi
+          if [ "$upgrade" = true ] || [ ! -f profile/render.mjs ]; then
+            cat > profile/render.mjs <<'END_PROFILE_FILE'
           import {readFile,writeFile,mkdir} from 'node:fs/promises';
           import {createHash} from 'node:crypto';
           import sharp from 'sharp';
@@ -1136,14 +1157,14 @@ jobs:
           const font=await readFile(local('../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2'));
           const fonts=new Map();
           const themes={
-            dark:{bg:'#140A0B',line:'#2E1A1C',text:'#FBF3EC',sub:'#A98F8B',
-              q:['#24100F','#5A0D12','#9A1218','#E1141A','#FF5A5E'],
-              portrait:['#24100F','#540e14','#851218','#b91a22','#ec363e','#ff6565','#ff9a8c','#ffd6c2'],
-              langs:['#ff565b','#ff9c86','#be2732','#f6cbb7','#82303b']},
-            light:{bg:'#FBF3EC',line:'#EAD3CC',text:'#1E0B0C',sub:'#7A5E5A',
-              q:['#F1E2DD','#F7C6BF','#F08A80','#E1141A','#9A0B10'],
-              portrait:['#F1E2DD','#50080c','#790d11','#ab1016','#d82e33','#f56b65','#ff9783','#ffc5b3'],
-              langs:['#e1141a','#f58272','#94141b','#e9b395','#67252d']}
+            dark:{bg:'#081521',line:'#17364B',text:'#EDF8FF',sub:'#9BBACD',
+              q:['#10283A','#0E4467','#1B648A','#239BD5','#69CEFF'],
+              portrait:['#10283A','#0E4467','#115980','#197DA9','#29A1D5','#57C2F1','#94DFFF','#E0F6FF'],
+              langs:['#47BAF3','#99E3FF','#1B79AC','#C6D5F7','#41619A']},
+            light:{bg:'#F4FAFE',line:'#C7DFED',text:'#0A2539',sub:'#46677D',
+              q:['#E0EEF6','#AAD8EF','#5CB4DF','#126A96','#0E4467'],
+              portrait:['#E0EEF6','#082C47','#0E4467','#115980','#1D7EAB','#45A8D6','#7FC9EA','#B4E4FA'],
+              langs:['#147EAE','#68C5E6','#0E4467','#ADC0F3','#515C95']}
           };
           const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
           const times=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
@@ -1153,7 +1174,7 @@ jobs:
           const sq=(x,y,s,c,r=3)=>rect(x,y,s,s,c,r);
           const line=(x,y,w,h,c)=>rect(x,y,w,h,c,0);
           const path=(d,c,width=2)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
-          let t,q,theme,chars,red;
+          let t,q,theme,chars,accent;
           function txt(x,y,str,size=24,c=t.text,anchor='start',max=1300){
             chars+=str;
             return `<text x="${x}" y="${y}" font-size="${round(Math.min(size,max/(.605*str.length)))}" fill="${c}" text-anchor="${anchor}">${esc(str)}</text>`;
@@ -1183,7 +1204,7 @@ jobs:
           };
           function mosaic(key,x,y,step,bg=false){
             const rows=patterns[key]||patterns.project;
-            return rows.map((row,j)=>[...row].map((v,i)=>v==='1'?group(sq(x+step*i,y+step*j,step-1.5,(i+j)%4===0?q[3]:red,1.3),(i+j)*.05):bg?sq(x+step*i,y+step*j,step-1.5,q[0],1.3):'').join('')).join('');
+            return rows.map((row,j)=>[...row].map((v,i)=>v==='1'?group(sq(x+step*i,y+step*j,step-1.5,(i+j)%4===0?q[3]:accent,1.3),(i+j)*.05):bg?sq(x+step*i,y+step*j,step-1.5,q[0],1.3):'').join('')).join('');
           }
           function heading(key,title,width=1280,info=''){
             return mosaic(key,34,34,6)+group(txt(82,59,title,30),.08,'fade')+
@@ -1254,18 +1275,18 @@ jobs:
                 const tone=(seed=seed*16807%2147483647)%10;
                 if(tone>4)random+=sq(x,y,step-3,q[tone>8?3:tone>6?2:1],3.5);
                 if(i%6<5 && alphabet[name[Math.floor(i/6)]][j]&(16>>(i%6))){
-                  lit+=sq(x,y,step-3,j<4?red:q[3],3.5);
+                  lit+=sq(x,y,step-3,j<4?q[4]:q[3],3.5);
                 }
               }
               const offset=1.25*i/cols;
               noise+=group(random,offset,'noise');
               pixels+=group(lit,.8+offset);
-              sparkle+=group(lit.replaceAll(red,t.text).replaceAll(q[3],t.text),offset,'glint');
+              sparkle+=group(lit.replaceAll(q[4],t.text).replaceAll(q[3],t.text),offset,'glint');
             }
             return out+`<g opacity="1"><g class="noiseBase">${noise}</g>${pixels}${sparkle}</g>`+
               group(icon('Github',435,40,30,t.sub)+txt(480,64,'@'+cfg.username,24,t.sub)+times(4,i=>sq(1159+23*i,47,16,q[i+1])),.1,'fade')+
               group(txt(435,313,cfg.role,36,t.text,'start',805),1.15,'fade')+
-              group(icon('user',435,347,25,red)+txt(475,368,cfg.fullName,24,t.sub)+icon('pin',808,347,25,red)+txt(848,368,cfg.location,24,t.sub),1.4,'fade');
+              group(icon('user',435,347,25,accent)+txt(475,368,cfg.fullName,24,t.sub)+(cfg.location?icon('pin',808,347,25,accent)+txt(848,368,cfg.location,24,t.sub,'start',397):''),1.4,'fade');
           }
           function about(){
             let out=heading('log','git log --graph',1280,'about me')+line(34,85,1212,1,t.line);
@@ -1273,8 +1294,8 @@ jobs:
               const y=131+i*56,delay=.22+.36*i;
               const hash=createHash('sha256').update(msg).digest('hex').slice(0,7);
               if(i)out+=group(rect(48,y-64,4,56,q[2],1),delay-.34,'draw');
-              out+=group(sq(41,y-17,18,i?q[2]:red,4)+txt(84,y,hash,24,red)+
-                (!i?txt(222,y,'(HEAD -> main)',23,red):'')+
+              out+=group(sq(41,y-17,18,i?q[2]:accent,4)+txt(84,y,hash,24,accent)+
+                (!i?txt(222,y,'(HEAD -> main)',23,accent):'')+
                 txt(i?222:440,y,msg,24,t.text,'start',i?850:634)+txt(1242,y,date,22,t.sub,'end'),delay,'fade');
             });
             return out;
@@ -1282,7 +1303,7 @@ jobs:
           function stack(){
             return heading('stack','Toolbox')+cfg.stack.map(([name,key],i)=>{
               const x=34+153*(i%8),y=93+151*Math.floor(i/8);
-              return group(rect(x,y,140,138,q[0],15,t.line)+icon(key,x+44,y+23,52,i%3===0?red:t.text)+
+              return group(rect(x,y,140,138,q[0],15,t.line)+icon(key,x+44,y+23,52,i%3===0?accent:t.text)+
                 txt(x+70,y+112,name,20,t.text,'middle',128),i*.088,'flip');
             }).join('');
           }
@@ -1336,15 +1357,15 @@ jobs:
               const shade=n?Math.min(4,Math.ceil(4*Math.sqrt(n/peak))):0;
               out+=group(sq(x,y,step-2.9,q[shade],2.7),.017*col+.033*row);
               const idx=best.indexOf(iso);
-              if(idx>=0)out+=group(rect(x,y,step-2.9,step-2.9,red,2.7,t.text),1.18+1.16*idx/best.length,'light');
+              if(idx>=0)out+=group(rect(x,y,step-2.9,step-2.9,accent,2.7,t.text),1.18+1.16*idx/best.length,'light');
             });
             ['Mon','Wed','Fri'].forEach((s,i)=>out+=txt(34,round(157+(1+2*i)*step),s,17,t.sub));
-            out+=rect(36,295,15,15,red,3,t.text)+txt(64,309,'Longest streak',19,t.sub)+txt(687,309,'Less',18,t.sub)+
+            out+=rect(36,295,15,15,accent,3,t.text)+txt(64,309,'Longest streak',19,t.sub)+txt(687,309,'Less',18,t.sub)+
               times(5,i=>sq(743+i*23,294,17,q[i]))+txt(868,309,'More',18,t.sub);
             out+=line(954,91,1,233,t.line);
             [[sum,'total',date(days[0][0],true)+' - '+date(days.at(-1)[0],true)],[current.length,'current',span(current)],[best.length,'longest',span(best)]].forEach(([v,key,when],i)=>{
               const y=123+i*82;
-              out+=group(txt(986,y,compact(v)+(i?'d':''),32,i===2?red:t.text,'start',106)+txt(1244,y,key,20,t.sub,'end')+
+              out+=group(txt(986,y,compact(v)+(i?'d':''),32,i===2?accent:t.text,'start',106)+txt(1244,y,key,20,t.sub,'end')+
                 txt(986,y+29,when,18,t.sub,'start',258),.4+i*.35,'fade');
             });
             return out;
@@ -1358,12 +1379,12 @@ jobs:
             return rows;
           }
           function project(p){
-            const colors={Python:'#438cca',JavaScript:'#ebc84d',HTML:'#f0643c',CSS:'#ad79e4'};
-            let out=mosaic(p.icon,34,30,8,true)+group(txt(126,73,p.name,29,t.text,'start',427)+icon('arrow',562,43,35,red),.17,'fade');
+            const colors=Object.fromEntries(languages.map(({name},i)=>[name,t.langs[i]]));
+            let out=mosaic(p.icon,34,30,8,true)+group(txt(126,73,p.name,29,t.text,'start',427)+icon('arrow',562,43,35,accent),.17,'fade');
             const rows=wrap(p.description,40);
             if(rows.length>3)throw Error('Shorten project description for '+p.name);
             rows.forEach((s,i)=>out+=group(txt(34,144+i*31,s,23,t.sub,'start',563),.36+i*.13,'fade'));
-            out+=group(`<circle cx="44" cy="247" r="8" fill="${colors[p.language]||red}"/>`+txt(64,255,p.language,21),.75,'fade');
+            out+=group(`<circle cx="44" cy="247" r="8" fill="${colors[p.language]||accent}"/>`+txt(64,255,p.language,21),.75,'fade');
             let right=597;
             [...p.tags].reverse().forEach((tag,i)=>{
               const w=tag.length*11.6+27;right-=w;
@@ -1373,27 +1394,27 @@ jobs:
             return out;
           }
           function footer(){
-            return group(txt(36,59,'$',27,red)+txt(70,59,'git push origin main',27),0,'fade')+
+            return group(txt(36,59,'$',27,accent)+txt(70,59,'git push origin main',27),0,'fade')+
               times(61,i=>group(sq(36+i*19.9,87,15.5,q[i<12?2:i<38?3:4]),.028*i))+
               group(txt(1243,59,'Everything up-to-date',24,t.sub,'end'),1.86,'fade');
           }
           await mkdir(local('cards/'),{recursive:true});
           for(theme of ['dark','light']){
-            t=themes[theme]; q=t.q;red=theme==='dark'?q[4]:q[3];
+            t=themes[theme]; q=t.q;accent=theme==='dark'?q[4]:q[3];
             const prefix=sampleTag?sampleTag+' - ':'';
-            await card('header',1280,420,[cfg.fullName,cfg.role,cfg.location].join(' | '),header);
+            await card('header',1280,420,[cfg.fullName,cfg.role,cfg.location].filter(Boolean).join(' | '),header);
             await card('about',1280,112+56*cfg.about.length,'About: '+cfg.about.map(a=>a.join(' - ')).join('. '),about);
             await card('stack',1280,114+151*Math.ceil(cfg.stack.length/8),'Tools: '+cfg.stack.map(a=>a[0]).join(', '),stack);
             await card('stats',630,432,prefix+metrics.map((k,i)=>labels[i]+': '+data.stats[k]).join(', '),stats);
             await card('languages',630,432,prefix+'Languages: '+languages.map(r=>r.name+' '+r.pct+'%').join(', '),languageChart);
-            await card('streak',1280,361,prefix+sum+' contributions. Current streak: '+current.length+' days. Longest: '+best.length+' days.',calendar);
+            await card('streak',1280,361,prefix+sum+' contributions. Current streak: '+current.length+(current.length===1?' day':' days')+'. Longest: '+best.length+(best.length===1?' day.':' days.'),calendar);
             await card('projects',1280,96,'Selected projects',()=>heading('project','Selected projects',1280,'github.com/'+cfg.username));
             for(const [i,p] of cfg.projects.entries())await card('project-'+(i+1),630,298,p.name+' - '+p.description,()=>project(p),p.url);
             const w=Math.floor(1230/cfg.links.length);
             for(const [i,[label,key,url]] of cfg.links.entries()){
               await card('link-'+(i+1),w,101,label,()=>{
                 const x=Math.round(w/2-label.length*7.8-27);
-                return group(icon(key,x,31,39,red)+txt(x+55,60,label,26),.18*i,'flip');
+                return group(icon(key,x,31,39,accent)+txt(x+55,60,label,26),.18*i,'flip');
               },url);
             }
             await card('footer',1280,137,'git push origin main - Everything up-to-date',footer);
@@ -1406,13 +1427,14 @@ jobs:
             if(!/^(https:\/\/|mailto:)/.test(href))throw Error('Use an HTTPS or mailto link.');
             return `<a href="${esc(href)}">${image}</a>`;
           }
-          const rows=[[0],[1],[2],[3,4],[5],[6],[7,8],[9,10],cfg.links.map((_,i)=>11+i),[manifest.length-1]];
+          const rows=[[0],cfg.links.map((_,i)=>11+i),[1],[2],[3,4],[5],[6],[7,8],[9,10],[manifest.length-1]];
           const readme=rows.map(row=>'<p align="center">\n'+row.map(i=>picture(manifest[i])).join('\n')+'\n</p>').join('\n\n')+'\n';
           await writeFile(local('../README.md'),readme);
           console.log('Rendered '+manifest.length*2+' SVGs and README.md. '+(sampleTag||'GitHub data'));
           END_PROFILE_FILE
-          if [ -e profile/test.mjs ]; then echo "Existing file detected at profile/test.mjs. Stopping before commit."; exit 1; fi
-          cat >> profile/test.mjs <<'END_PROFILE_FILE'
+          fi
+          if [ ! -f profile/test.mjs ]; then
+            cat > profile/test.mjs <<'END_PROFILE_FILE'
           import {test} from 'node:test';
           import assert from 'node:assert/strict';
           import {readFileSync} from 'node:fs';
@@ -1452,31 +1474,32 @@ jobs:
             }
           });
           END_PROFILE_FILE
-          if [ -e profile/preview.mjs ]; then echo "Existing file detected at profile/preview.mjs. Stopping before commit."; exit 1; fi
-          cat >> profile/preview.mjs <<'END_PROFILE_FILE'
+          fi
+          if [ ! -f profile/preview.mjs ] || [ "$(sha256sum profile/preview.mjs | cut -d ' ' -f1)" = "43d7c4a5fa53d82eb49422330ff96ee85545dab7f7c587ce286b722fce156520" ]; then
+            cat > profile/preview.mjs <<'END_PROFILE_FILE'
           import {readFileSync,writeFileSync} from 'node:fs';
           const read=path=>readFileSync(path,'utf8');
           const installer=process.argv[2]?read(process.argv[2]):'';
           const {username}=JSON.parse(read('profile/config.json'));
           const github='https://github.com/'+username+'/'+username;
-          const url=github+'/new/main?filename=.github%2Fworkflows%2Fprofile-cards.yml';
+          const url=github+'/edit/main/.github/workflows/profile-cards.yml';
           const content=read('README.md').replace(/<picture><source [^>]+><img (.*?) src="\.\/profile\/cards\/(.+?)-light.svg"><\/picture>/g,(_,attrs,id)=>{
             const card=mode=>readFileSync('profile/cards/'+id+'-'+mode+'.svg').toString('base64');
             return `<img ${attrs} data-dark="${card('dark')}" data-light="${card('light')}">`;
           });
-          const setup=installer?`<details><summary>Install on GitHub</summary>
-          <section><h2>Set up daily updates</h2>
-          <p>One workflow builds the cards and replaces the README on main after a successful run. The previous version stays in Git history.</p>
+          const setup=installer?`<details><summary>Update on GitHub</summary>
+          <section><h2>Apply the blue theme</h2>
+          <p>The update uses your existing profile repository and keeps the daily refresh. The preview shows sample activity. GitHub will fetch your public activity when you commit.</p>
           <ol><li><button id="copy">Copy workflow</button> <span id="feedback" role="status"></span></li>
           <li><a target="_blank" rel="noopener" href="${url}">Open the GitHub file editor</a> and check the path is <code>.github/workflows/profile-cards.yml</code>.</li>
-          <li>Paste the workflow and choose <b>Commit changes</b>. Check <a target="_blank" rel="noopener" href="${github}/actions">Actions</a> for the first run.</li></ol>
+          <li>Replace all the existing text with the copied workflow and choose <b>Commit changes</b>. Check <a target="_blank" rel="noopener" href="${github}/actions">Actions</a> for the update.</li></ol>
           <label for="workflow">Review or copy manually</label><textarea id="workflow" spellcheck="false" readonly>${installer.replaceAll('&','&amp;').replaceAll('<','&lt;')}</textarea>
           </section></details>`:'';
           const html=`<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
           <title>${username} · Profile preview</title>
           <style>
-          *{box-sizing:border-box}body{--bg:#0d1117;--text:#e6edf3;--muted:#9ba6b1;--line:#30363d;--active:#ff7377;margin:0 auto;padding:0 14px 30px;max-width:924px;color:var(--text);background:var(--bg);font:14px/1.6 system-ui,sans-serif}
-          body.light{--bg:white;--text:#1f2328;--muted:#59636e;--line:#d1d9e0;--active:#b81820}
+          *{box-sizing:border-box}body{--bg:#0d1117;--text:#e6edf3;--muted:#9ba6b1;--line:#30363d;--active:#69ceff;margin:0 auto;padding:0 14px 30px;max-width:924px;color:var(--text);background:var(--bg);font:14px/1.6 system-ui,sans-serif}
+          body.light{--bg:white;--text:#1f2328;--muted:#59636e;--line:#d1d9e0;--active:#126a96}
           header,nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}header{margin:20px 0 16px;justify-content:space-between}strong{font:600 14px monospace}
           button,summary{cursor:pointer;font:600 13px system-ui;background:transparent;color:var(--muted);padding:8px 12px;border:1px solid var(--line);border-radius:8px}
           button[aria-pressed=true],summary,#copy{color:var(--active);border-color:currentColor}summary{list-style:none}
@@ -1523,6 +1546,7 @@ jobs:
           writeFileSync('preview.html',html);
           console.log('Open preview.html in your browser.');
           END_PROFILE_FILE
+          fi
       - run: npm ci --no-audit --no-fund
       - run: npm run fetch
         env:
