@@ -1,0 +1,22 @@
+{
+  "name": "ibrahim-square-profile",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "fetch": "node profile/fetch.mjs",
+    "render": "node profile/render.mjs",
+    "test": "node --test profile/test.mjs",
+    "preview": "node profile/preview.mjs"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "5.2.5",
+    "saxes": "6.0.0",
+    "sharp": "0.34.5",
+    "simple-icons": "15.20.0",
+    "subset-font": "2.4.0"
+  }
+}

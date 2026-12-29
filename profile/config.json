@@ -1,0 +1,31 @@
+{
+  "username": "IbrahimParkar30",
+  "name": "Ibrahim",
+  "fullName": "Ibrahim Parkar",
+  "role": "Security operations & automation",
+  "location": "Khed, India",
+  "photo": { "file": "avatar.jpg", "crop": null, "background": 241 },
+  "about": [
+    ["Test alert triage in my Splunk lab", "Dec 2026"],
+    ["Investigate Windows events on TryHackMe", "Dec 2026"],
+    ["Flag unusual privileged access with Python", "Jul 2026"],
+    ["Build my first web projects", "2024"]
+  ],
+  "stack": [
+    ["Splunk","Splunk"], ["Sysmon","pulse"], ["Wireshark","Wireshark"], ["VirusTotal","Virustotal"],
+    ["n8n","N8n"], ["TryHackMe","Tryhackme"], ["Kali Linux","Kalilinux"], ["VirtualBox","Virtualbox"],
+    ["Python","Python"], ["Flask","Flask"], ["JavaScript","Javascript"], ["PowerShell","shell"],
+    ["Bash","Gnubash"], ["Linux","Linux"], ["Windows","windows"], ["Git","Git"]
+  ],
+  "projects": [
+    {"name":"SOC Lab","url":"https://github.com/IbrahimParkar30/SOC-Lab-AI-Assisted-SIEM-SOAR","description":"Enrich Splunk alerts and turn the evidence into incident reports.","language":"JavaScript","tags":["Splunk","n8n","SOAR"],"icon":"pulse"},
+    {"name":"PAM Anomaly Detection","url":"https://github.com/IbrahimParkar30/AI-Powered-PAM-Anomaly-Detection","description":"Spot unusual privileged sessions with an Isolation Forest model.","language":"Python","tags":["MITRE","Streamlit"],"icon":"shield"},
+    {"name":"Phishing Email Detector","url":"https://github.com/IbrahimParkar30/Phishing-Email-Detection-System-","description":"Read email screenshots with OCR and flag signs of phishing.","language":"Python","tags":["OCR","Email"],"icon":"mail"},
+    {"name":"Secure File Vault","url":"https://github.com/IbrahimParkar30/Secure-File-Storage-with-Encryption-and-Integrity-Verification","description":"Encrypt files and verify their integrity before each download.","language":"HTML","tags":["Flask","AES-256","Web3"],"icon":"lock"}
+  ],
+  "links": [
+    ["GitHub","Github","https://github.com/IbrahimParkar30"],
+    ["YouTube","Youtube","https://www.youtube.com/@shutteryourblinks"],
+    ["TryHackMe","Tryhackme","https://tryhackme.com/p/Ibb07"]
+  ]
+}
