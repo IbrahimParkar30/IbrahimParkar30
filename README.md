@@ -17,12 +17,12 @@
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stats-dark.svg"><img width="49%" alt="Commits: 26, PRs: 0, Issues: 0, Stars: 20, Repos: 10" src="./profile/cards/stats-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stats-dark.svg"><img width="49%" alt="Commits: 32, PRs: 0, Issues: 0, Stars: 20, Repos: 10" src="./profile/cards/stats-light.svg"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/languages-dark.svg"><img width="49%" alt="Languages: HTML 57%, Python 27%, JavaScript 8%, CSS 6%, Other 2%" src="./profile/cards/languages-light.svg"></picture>
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/streak-dark.svg"><img width="100%" alt="39 contributions. Current streak: 1 day. Longest: 3 days." src="./profile/cards/streak-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/streak-dark.svg"><img width="100%" alt="45 contributions. Current streak: 2 days. Longest: 3 days." src="./profile/cards/streak-light.svg"></picture>
 </p>
 
 <p align="center">
