@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/streak-dark.svg"><img width="100%" alt="45 contributions. Current streak: 2 days. Longest: 3 days." src="./profile/cards/streak-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/streak-dark.svg"><img width="100%" alt="45 contributions. Current streak: 0 days. Longest: 3 days." src="./profile/cards/streak-light.svg"></picture>
 </p>
 
 <p align="center">
